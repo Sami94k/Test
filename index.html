@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Xiaomi Thermal Lab INFINITY — 225 Functions & 321 Models (2011–2026)</title>
+<style>
+  :root {
+    --bg: #080d18;
+    --panel: #0f172a;
+    --panel2: #162036;
+    --border: #23324d;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #ff6900;
+    --cyan: #38bdf8;
+    --green: #4ade80;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    overflow: hidden; user-select: none; -webkit-user-select: none;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .hidden { display: none !important; }
+
+  /* HEADER */
+  #app { display: flex; flex-direction: column; width: 100%; height: 100%; }
+  #topHeader {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--border);
+    flex-shrink: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+  }
+  #topHeader::-webkit-scrollbar { display: none; }
+  .hdr-group { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .brand-badge {
+    background: linear-gradient(135deg, #ff6900, #ea580c);
+    color: #fff; font-weight: 800; font-size: 11px; padding: 4px 8px;
+    border-radius: 7px; letter-spacing: 0.4px; white-space: nowrap;
+  }
+  button, select, input[type="text"] {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 5px 8px; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    white-space: nowrap;
+  }
+  button:hover { background: #1e2d4a; border-color: #3b527a; }
+  button:active { transform: scale(0.96); }
+  .btn-active { background: #1e3a5f !important; border-color: var(--cyan) !important; color: #fff !important; box-shadow: 0 0 8px rgba(56,189,248,0.3); }
+  .btn-orange { background: #7c2d12; border-color: #f97316; color: #ffedd5; }
+  .btn-red { background: #7f1d1d; border-color: #ef4444; color: #fee2e2; }
+  .btn-green { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+  .btn-purple { background: #4c1d95; border-color: #a855f7; color: #f3e8ff; }
+  .btn-cyan { background: #0c4a6e; border-color: #38bdf8; color: #e0f2fe; }
+
+  /* MAIN LAYOUTS */
+  #mainBody { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+  body.layout-pc #mainBody { flex-direction: row; }
+  body.layout-mobile #mainBody { flex-direction: column; }
+
+  /* PC 3-COLUMN */
+  #leftCol, #rightCol {
+    width: 270px; background: var(--panel); display: flex; flex-direction: column;
+    overflow-y: auto; padding: 8px; gap: 8px; flex-shrink: 0;
+  }
+  #leftCol { border-right: 1px solid var(--border); }
+  #rightCol { border-left: 1px solid var(--border); }
+  body.layout-mobile #leftCol, body.layout-mobile #rightCol { display: none; }
+  body.layout-mobile .pc-only { display: none !important; }
+  body.layout-pc .mob-only { display: none !important; }
+
+  /* CENTER WORKBENCH */
+  #centerCol {
+    flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+    background: #0b1221; position: relative;
+  }
+  #canvasHolder {
+    flex: 1; position: relative; min-height: 220px; width: 100%; overflow: hidden;
+    touch-action: none;
+  }
+  #benchCanvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+  /* HUD OVERLAYS ON CANVAS */
+  .canvas-hud-tl {
+    position: absolute; top: 8px; left: 8px; pointer-events: none;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .hud-pill {
+    background: rgba(10,16,31,0.82); border: 1px solid rgba(56,189,248,0.28);
+    padding: 3px 7px; border-radius: 6px; font-size: 10px; font-weight: 700;
+    backdrop-filter: blur(4px); width: fit-content;
+  }
+  #fpsBadge { color: var(--green); }
+  #modelHud { color: #fff; border-color: rgba(255,105,0,0.45); }
+
+  /* TEMP & QUICK BAR UNDER CANVAS */
+  #workbenchControls {
+    background: var(--panel); border-top: 1px solid var(--border);
+    padding: 7px 10px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
+  }
+  .temp-row { display: flex; align-items: center; gap: 8px; }
+  .temp-val {
+    min-width: 68px; text-align: center; font-weight: 800; font-size: 13px;
+    padding: 3px 6px; border-radius: 6px; background: var(--panel2); border: 1px solid var(--border);
+  }
+  input[type="range"] {
+    flex: 1; accent-color: var(--accent); height: 6px; cursor: pointer;
+  }
+  .vision-row {
+    display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none;
+  }
+  .vision-row::-webkit-scrollbar { display: none; }
+
+  /* MOBILE TABBED PANEL */
+  #mobilePanel {
+    height: 190px; background: var(--panel); border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0;
+  }
+  #mobTabBar {
+    display: flex; border-bottom: 1px solid var(--border); background: #0b1120;
+  }
+  .mob-tab {
+    flex: 1; border: none; border-radius: 0; padding: 7px 4px; font-size: 10px;
+    background: transparent; color: var(--muted); border-bottom: 2px solid transparent;
+  }
+  .mob-tab.active { color: #fff; border-bottom-color: var(--accent); background: var(--panel); }
+  #mobTabContent { flex: 1; overflow-y: auto; padding: 8px; }
+
+  /* CARDS & GRIDS */
+  .card {
+    background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .card-title {
+    font-size: 10px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--muted); display: flex; justify-content: space-between;
+  }
+  .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .stat-box {
+    background: #0b1221; border: 1px solid var(--border); border-radius: 6px; padding: 5px 7px;
+  }
+  .stat-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; }
+  .stat-num { font-size: 12px; font-weight: 800; margin-top: 2px; }
+
+  /* GRAPHS & CONSOLE */
+  .mini-canvas {
+    width: 100%; height: 64px; background: #070b14; border: 1px solid var(--border);
+    border-radius: 6px; display: block;
+  }
+  #uartBox {
+    height: 92px; overflow-y: auto; background: #050810; border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px; font-size: 10px; line-height: 1.35;
+  }
+  .screw-tray {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    background: #0b1221; border: 1px dashed #334155; border-radius: 6px; padding: 6px;
+  }
+  .screw-slot {
+    width: 24px; height: 24px; border-radius: 50%; border: 1px solid #334155;
+    display: flex; align-items: center; justify-content: center; font-size: 10px;
+    color: #475569; background: #070b14;
+  }
+  .screw-slot.filled {
+    border-color: var(--cyan); color: var(--cyan); background: rgba(56,189,248,0.14);
+    cursor: pointer;
+  }
+
+  /* MODALS */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(2,6,16,0.82); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; z-index: 50; padding: 12px;
+  }
+  .modal-box {
+    width: 100%; max-width: 820px; max-height: 88vh; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column;
+    overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .modal-hdr {
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .modal-sub {
+    padding: 8px 12px; border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 7px; background: #0b1221;
+  }
+  .filter-bar { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .modal-body { flex: 1; overflow-y: auto; padding: 10px 12px; }
+  .catalog-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 7px;
+  }
+  .model-item {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+    text-align: left;
+  }
+  .model-item:hover { border-color: var(--accent); background: #1c2842; }
+  .model-item.selected { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
+  .fn-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px;
+  }
+  .fn-item {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .fn-item.used { border-color: rgba(74,222,128,0.45); }
+  .prog-track { width: 100%; height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, #ff6900, #4ade80); width: 0%; transition: width 0.25s; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.95); border: 1px solid var(--cyan); color: #fff;
+    padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    z-index: 90; pointer-events: none; opacity: 0; transition: opacity 0.2s;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); text-align: center; max-width: 92vw;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body class="layout-pc">
+<div id="app">
+  <!-- TOP HEADER -->
+  <header id="topHeader">
+    <div class="hdr-group">
+      <span class="brand-badge">MI LAB ∞</span>
+      <button id="btnOpenCatalog" class="btn-orange">📱 <span id="hdrModelName">Xiaomi 15 Ultra</span> (<span class="mono">321</span>)</button>
+      <button id="btnRandomModel" title="Random">🎲</button>
+      <button id="btnOpen225" class="btn-purple">⚡ <span id="hdr225Lbl">225 Fonctions</span> (<span id="hdr225Count" class="mono">0</span>/225)</button>
+    </div>
+    <div class="hdr-group">
+      <button id="btnGyro" class="btn-cyan">📐 <span id="gyroLbl">Gravité OFF</span></button>
+      <button id="btnShake" title="Shake Debris (Space)">🫨</button>
+      <button id="btnVib" class="btn-active" title="Haptic Vibrator">📳</button>
+      <button id="btnSound" class="btn-active" title="Audio">🔊</button>
+      <button id="btnLayout" title="Layout">Auto</button>
+      <button id="btnLang" class="btn-cyan">🇫🇷 FR</button>
+    </div>
+  </header>
+
+  <!-- MAIN BODY -->
+  <div id="mainBody">
+    <!-- PC LEFT COLUMN -->
+    <aside id="leftCol">
+      <div class="card">
+        <div class="card-title"><span data-i18n="toolsTitle">Outils d'Atelier (10)</span></div>
+        <div id="pcToolsGrid" class="btn-grid-2"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span data-i18n="coolingTitle">Refroidissement & Coque</span></div>
+        <div id="pcCoolingGrid" class="btn-grid-2"></div>
+        <div class="btn-grid-3" style="margin-top:3px;">
+          <button id="btnGlassTrans" data-glass="transparent">🪟 Transp.</button>
+          <button id="btnGlassRem" data-glass="removed">🔓 Retirée</button>
+          <button id="btnGlassOpaq" data-glass="opaque">⬛ Opaque</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span data-i18n="ocTitle">Overclock & Vcore</span><span id="pcAntutu" class="mono" style="color:var(--green);">2.45M</span></div>
+        <label style="font-size:10px;display:flex;justify-content:space-between;"><span data-i18n="freqLbl">Fréquence SoC</span><span id="ocVal" class="mono">100%</span></label>
+        <input id="ocSlider" type="range" min="60" max="150" value="100">
+        <label style="font-size:10px;display:flex;justify-content:space-between;"><span data-i18n="vcoreLbl">Tension Vcore</span><span id="vcVal" class="mono">1.00V</span></label>
+        <input id="vcSlider" type="range" min="65" max="135" value="100">
+      </div>
+      <div class="card">
+        <div class="card-title"><span data-i18n="modesTitle">Scénarios & Modes</span></div>
+        <div id="pcScenariosGrid" class="btn-grid-2"></div>
+        <div class="btn-grid-2" style="margin-top:3px;">
+          <button id="btnDuel" class="btn-cyan">⚔️ Duel VS</button>
+          <button id="btnSurvival" class="btn-orange">🔥 Survie</button>
+          <button id="btnCareer" class="btn-green">🛠️ Carrière</button>
+          <button id="btnZeroG" class="btn-purple">🛸 Zero-G</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER ESD WORKBENCH -->
+    <main id="centerCol">
+      <div id="canvasHolder">
+        <canvas id="benchCanvas"></canvas>
+        <div class="canvas-hud-tl">
+          <div id="fpsBadge" class="hud-pill mono">60 FPS</div>
+          <div id="modelHud" class="hud-pill">Xiaomi 15 Ultra • Snapdragon 8 Elite</div>
+          <div id="statusHud" class="hud-pill" style="color:var(--green);">STABLE</div>
+          <div id="careerHud" class="hud-pill hidden" style="color:var(--amber);"></div>
+        </div>
+      </div>
+
+      <!-- TEMPERATURE & VISION CONTROLS -->
+      <div id="workbenchControls">
+        <div class="temp-row">
+          <span id="tempDisplay" class="temp-val mono" style="color:var(--cyan);">22.0°C</span>
+          <input id="tempSlider" type="range" min="-80" max="150" step="0.5" value="22">
+          <button id="btnKaboom" class="btn-red">💥 KABOOM</button>
+          <button id="btnRepair" class="btn-green">🔧 <span data-i18n="repair">Réparer</span></button>
+        </div>
+        <div class="vision-row">
+          <button data-vision="hd" class="vbtn btn-active">👁️ HD</button>
+          <button data-vision="flir" class="vbtn">🌡️ FLIR</button>
+          <button data-vision="xray" class="vbtn">☢️ X-Ray</button>
+          <button data-vision="boardview" class="vbtn">🔌 Boardview</button>
+          <button data-vision="microscope" class="vbtn">🔬 x10</button>
+          <span style="flex:1"></span>
+          <button id="btnResetTemp" style="font-size:10px;">❄️ 22°C</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- PC RIGHT COLUMN -->
+    <aside id="rightCol">
+      <div class="card">
+        <div class="card-title"><span data-i18n="teleTitle">Télémétrie Temps Réel</span><span id="healthBadge" class="mono" style="color:var(--green);">100%</span></div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-lbl">SoC TEMP</div><div id="stSoc" class="stat-num mono">22.0°C</div></div>
+          <div class="stat-box"><div class="stat-lbl">BATTERY</div><div id="stBat" class="stat-num mono">4.20V</div></div>
+          <div class="stat-box"><div class="stat-lbl">POWER</div><div id="stPwr" class="stat-num mono">2.1W</div></div>
+          <div class="stat-box"><div class="stat-lbl">THROTTLE</div><div id="stThr" class="stat-num mono">0%</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span data-i18n="graphTitle">Courbe Thermique</span></div>
+        <canvas id="tempGraph" class="mini-canvas"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title"><span data-i18n="oscTitle">Oscilloscope VPH_PWR</span></div>
+        <canvas id="oscCanvas" class="mini-canvas"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title"><span data-i18n="trayTitle">Tapis Magnétique (6 Vis)</span><span id="screwCount" class="mono">0/6</span></div>
+        <div id="screwTray" class="screw-tray"></div>
+      </div>
+      <div class="card" style="flex:1;min-height:110px;">
+        <div class="card-title"><span>UART Console</span><button id="btnClearUart" style="padding:1px 5px;font-size:9px;">CLR</button></div>
+        <div id="uartBox" class="mono"></div>
+      </div>
+    </aside>
+
+    <!-- MOBILE TABBED PANEL -->
+    <section id="mobilePanel" class="mob-only">
+      <div id="mobTabBar">
+        <button class="mob-tab active" data-mtab="tools">🔧 <span data-i18n="mtabTools">Outils</span></button>
+        <button class="mob-tab" data-mtab="modes">🎮 <span data-i18n="mtabModes">Modes</span></button>
+        <button class="mob-tab" data-mtab="oc">⚡ OC/Cool</button>
+        <button class="mob-tab" data-mtab="stats">📊 <span data-i18n="mtabStats">Stats</span></button>
+      </div>
+      <div id="mobTabContent"></div>
+    </section>
+  </div>
+</div>
+
+<!-- MODAL 1: 321 MODELS CATALOG -->
+<div id="catalogModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <strong style="font-size:13px;">📱 <span data-i18n="catTitle">Catalogue Écosystème Xiaomi — 321 Modèles (2011–2026)</span></strong>
+      <button id="btnCloseCatalog">✕</button>
+    </div>
+    <div class="modal-sub">
+      <input id="catSearch" type="text" placeholder="Rechercher parmi les 321 modèles...">
+      <div id="catFilters" class="filter-bar"></div>
+    </div>
+    <div class="modal-body">
+      <div id="catGrid" class="catalog-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: 225 FUNCTIONS EXPLORER -->
+<div id="fnModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong style="font-size:13px;">⚡ <span data-i18n="fnTitle">Explorateur des 225 Fonctions</span> (<span id="fnProgText" class="mono" style="color:var(--green);">0/225</span>)</strong>
+        <label style="font-size:10px;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input id="fnAutoClose" type="checkbox" checked> <span data-i18n="autoClose">Fermer après clic</span>
+        </label>
+      </div>
+      <button id="btnCloseFn">✕</button>
+    </div>
+    <div class="modal-sub">
+      <div class="prog-track"><div id="fnProgBar" class="prog-fill"></div></div>
+      <input id="fnSearch" type="text" placeholder="Rechercher une fonction (#001..#225)...">
+      <div id="fnFilters" class="filter-bar"></div>
+    </div>
+    <div class="modal-body">
+      <div id="fnGrid" class="fn-grid"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. INTERNATIONALIZATION (AUTO navigator.language + MANUAL TOGGLE)
+     ========================================================================= */
+  let lang = (navigator.language || 'en').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+  const I18N = {
+    fr: {
+      pageTitle: 'Xiaomi Thermal Lab INFINITY — 225 Fonctions & 321 Modèles (2011–2026)',
+      langBtn: '🇫🇷 FR', repair: 'Réparer', fn225Lbl: '225 Fonctions',
+      gyroOn: 'Gravité ON', gyroOff: 'Gravité OFF', gyroPc: 'Gravité PC (↑↓←→)',
+      toolsTitle: 'Outils d\'Atelier (10)', coolingTitle: 'Refroidissement & Coque',
+      ocTitle: 'Overclock & Vcore', freqLbl: 'Fréquence SoC', vcoreLbl: 'Tension Vcore',
+      modesTitle: 'Scénarios & Modes', teleTitle: 'Télémétrie Temps Réel',
+      graphTitle: 'Courbe Thermique', oscTitle: 'Oscilloscope VPH_PWR',
+      trayTitle: 'Tapis Magnétique (6 Vis)', mtabTools: 'Outils', mtabModes: 'Modes', mtabStats: 'Stats',
+      catTitle: 'Catalogue Écosystème Xiaomi — 321 Modèles (2011–2026)',
+      catSearchPh: 'Rechercher parmi les 321 modèles (ex: Mi 11 Ultra, Redmi Note 14 Pro+, POCO X3 Pro, Black Shark 5...)',
+      fnTitle: 'Explorateur des 225 Fonctions', autoClose: 'Fermer après clic',
+      fnSearchPh: 'Rechercher une fonction (#001..#225, FLIR, Taser, LN2, Gravité, Vibreur...)',
+      all: 'Tous', used: 'Testées', exec: 'Lancer',
+      stable: 'STABLE', cryo: 'CRYO-GEL', hot: 'SURCHAUFFE', crit: 'CRITIQUE !!',
+      exploded: 'EXPLOSÉ (KABOOM)', bootloop: 'FASTBOOT BOOTLOOP',
+      toastGyroOn: '📐 Gravité Gyroscope ACTIVE ! Penchez ou secouez le téléphone.',
+      toastGyroOff: '📐 Capteurs Gravité désactivés',
+      toastGyroDenied: '⚠️ Permission capteurs refusée par le navigateur',
+      toastShake: '🫨 Secousse ! Les débris volent dans les airs !',
+      toastShakeHint: '🫨 Faites KABOOM d\'abord pour secouer les débris !'
+    },
+    en: {
+      pageTitle: 'Xiaomi Thermal Lab INFINITY — 225 Functions & 321 Models (2011–2026)',
+      langBtn: '🇬🇧 EN', repair: 'Repair', fn225Lbl: '225 Functions',
+      gyroOn: 'Gravity ON', gyroOff: 'Gravity OFF', gyroPc: 'PC Gravity (↑↓←→)',
+      toolsTitle: 'Bench Tools (10)', coolingTitle: 'Cooling & Back Cover',
+      ocTitle: 'Overclock & Vcore', freqLbl: 'SoC Frequency', vcoreLbl: 'Vcore Voltage',
+      modesTitle: 'Scenarios & Modes', teleTitle: 'Real-Time Telemetry',
+      graphTitle: 'Thermal Curve', oscTitle: 'VPH_PWR Oscilloscope',
+      trayTitle: 'Magnetic Screw Tray (6)', mtabTools: 'Tools', mtabModes: 'Modes', mtabStats: 'Stats',
+      catTitle: 'Xiaomi Ecosystem Catalog — 321 Models (2011–2026)',
+      catSearchPh: 'Search 321 models (e.g. Mi 11 Ultra, Redmi Note 14 Pro+, POCO X3 Pro, Black Shark 5...)',
+      fnTitle: '225 Functions Explorer', autoClose: 'Auto-close on click',
+      fnSearchPh: 'Search any function (#001..#225, FLIR, Taser, LN2, Gravity, Vibrator...)',
+      all: 'All', used: 'Used', exec: 'Run',
+      stable: 'STABLE', cryo: 'CRYO-FREEZE', hot: 'OVERHEATING', crit: 'CRITICAL !!',
+      exploded: 'EXPLODED (KABOOM)', bootloop: 'FASTBOOT BOOTLOOP',
+      toastGyroOn: '📐 Gyroscope Gravity ACTIVE! Tilt or shake your phone.',
+      toastGyroOff: '📐 Gravity Sensors OFF',
+      toastGyroDenied: '⚠️ Sensor permission denied by browser',
+      toastShake: '🫨 Shake impulse! Debris launched!',
+      toastShakeHint: '🫨 Trigger KABOOM first to shake scattered debris!'
+    }
+  };
+  const t = (k) => (I18N[lang] && I18N[lang][k]) || k;
+
+  /* =========================================================================
+     2. COMPLETE 321 EXACT MODELS DATABASE (9 CATEGORIES, ZERO OTHER BRANDS)
+     ========================================================================= */
+  const RAW_CATALOG = [
+    { id:'xiaomi', label:'Xiaomi / Mi', list:[
+      'Mi 1','Mi 1S','Mi 2','Mi 2S','Mi 2A','Mi 3','Mi 4','Mi 4i','Mi 4c','Mi Note','Mi Note Pro',
+      'Mi 5','Mi 5s','Mi 5s Plus','Mi 5c','Mi 5X','Mi 6','Mi 8','Mi 8 SE','Mi 8 Lite','Mi 8 Pro','Mi 8 Explorer Edition',
+      'Mi MIX','Mi MIX 2','Mi MIX 2S','Mi MIX 3','Mi Note 2','Mi Note 3','Mi A1','Mi A2','Mi A2 Lite',
+      'Mi 9','Mi 9 SE','Mi 9T','Mi 9T Pro','Mi 9 Pro 5G','Mi CC9','Mi CC9e','Mi CC9 Meitu Edition','Mi A3','Mi MIX Alpha',
+      'Mi 10','Mi 10 Pro','Mi 10 Lite','Mi 10 Youth Edition','Mi 10 Ultra','Mi 10T','Mi 10T Pro','Mi 10T Lite',
+      'Mi 11','Mi 11 Pro','Mi 11 Ultra','Mi 11 Lite','Mi 11 Lite 5G','Mi 11i','Mi 11X','Mi 11X Pro','Mi 11T','Mi 11T Pro','MIX 4',
+      'Xiaomi 12','Xiaomi 12 Pro','Xiaomi 12X','Xiaomi 12 Lite','Xiaomi 12T','Xiaomi 12T Pro','Xiaomi 12S','Xiaomi 12S Pro','Xiaomi 12S Ultra',
+      'Xiaomi 13','Xiaomi 13 Pro','Xiaomi 13 Lite','Xiaomi 13 Ultra','Xiaomi 13T','Xiaomi 13T Pro',
+      'Xiaomi 14','Xiaomi 14 Pro','Xiaomi 14 Ultra','Xiaomi 14 Civi','Xiaomi 14T','Xiaomi 14T Pro',
+      'Xiaomi 15','Xiaomi 15 Pro','Xiaomi 15 Ultra','Xiaomi 15S Pro','Xiaomi 15T','Xiaomi 15T Pro',
+      'Xiaomi 17','Xiaomi 17 Pro','Xiaomi 17 Pro Max','Xiaomi 17 Ultra','Xiaomi 17T','Xiaomi 17T Pro'
+    ]},
+    { id:'redmi', label:'Redmi Classic', list:[
+      'Redmi 1','Redmi 1S','Redmi 2','Redmi 2A','Redmi 2 Prime','Redmi 3','Redmi 3 Pro','Redmi 3S','Redmi 3X',
+      'Redmi 4','Redmi 4A','Redmi 4 Prime','Redmi 4X','Redmi 5','Redmi 5A','Redmi 5 Plus','Redmi 6','Redmi 6A','Redmi 6 Pro',
+      'Redmi 7','Redmi 7A','Redmi 8','Redmi 8A','Redmi 8A Dual','Redmi 9','Redmi 9A','Redmi 9C','Redmi 9T','Redmi 9 Power','Redmi 9 Prime',
+      'Redmi 10','Redmi 10A','Redmi 10C','Redmi 10 5G','Redmi 10 Prime','Redmi 10 Power','Redmi 11 Prime','Redmi 11 Prime 5G',
+      'Redmi 12','Redmi 12C','Redmi 12 5G','Redmi 13','Redmi 13C','Redmi 13C 5G','Redmi 13 5G','Redmi 14C','Redmi 14R','Redmi 15','Redmi 15C'
+    ]},
+    { id:'note', label:'Redmi Note', list:[
+      'Redmi Note','Redmi Note 1S','Redmi Note 2','Redmi Note 2 Prime','Redmi Note 3','Redmi Note 3 Pro',
+      'Redmi Note 4','Redmi Note 4X','Redmi Note 5','Redmi Note 5A','Redmi Note 5 Pro','Redmi Note 6 Pro',
+      'Redmi Note 7','Redmi Note 7S','Redmi Note 7 Pro','Redmi Note 8','Redmi Note 8T','Redmi Note 8 Pro',
+      'Redmi Note 9','Redmi Note 9S','Redmi Note 9 Pro','Redmi Note 9 Pro Max','Redmi Note 9T','Redmi Note 9 4G','Redmi Note 9 5G','Redmi Note 9 Pro 5G',
+      'Redmi Note 10','Redmi Note 10S','Redmi Note 10 5G','Redmi Note 10 Pro','Redmi Note 10 Pro Max','Redmi Note 10 Lite',
+      'Redmi Note 11','Redmi Note 11S','Redmi Note 11 Pro','Redmi Note 11 Pro 5G','Redmi Note 11 Pro+','Redmi Note 11T','Redmi Note 11T Pro','Redmi Note 11T Pro+',
+      'Redmi Note 12','Redmi Note 12 4G','Redmi Note 12 5G','Redmi Note 12 Pro','Redmi Note 12 Pro 4G','Redmi Note 12 Pro 5G','Redmi Note 12 Pro+','Redmi Note 12 Turbo','Redmi Note 12S','Redmi Note 12T Pro',
+      'Redmi Note 13','Redmi Note 13 4G','Redmi Note 13 5G','Redmi Note 13 Pro','Redmi Note 13 Pro 4G','Redmi Note 13 Pro 5G','Redmi Note 13 Pro+',
+      'Redmi Note 14','Redmi Note 14 4G','Redmi Note 14 5G','Redmi Note 14 Pro','Redmi Note 14 Pro 4G','Redmi Note 14 Pro 5G','Redmi Note 14 Pro+','Redmi Note 14S',
+      'Redmi Note 15','Redmi Note 15 4G','Redmi Note 15 5G','Redmi Note 15 Pro','Redmi Note 15 Pro 5G','Redmi Note 15 Pro+'
+    ]},
+    { id:'kseries', label:'Redmi K & Turbo', list:[
+      'Redmi K20','Redmi K20 Pro','Redmi K20 Pro Premium','Redmi K30','Redmi K30 5G','Redmi K30 Pro','Redmi K30 Pro Zoom','Redmi K30 Ultra','Redmi K30S','Redmi K30i',
+      'Redmi K40','Redmi K40 Pro','Redmi K40 Pro+','Redmi K40 Gaming','Redmi K40S',
+      'Redmi K50','Redmi K50 Pro','Redmi K50 Gaming','Redmi K50 Ultra','Redmi K50i',
+      'Redmi K60','Redmi K60 Pro','Redmi K60E','Redmi K60 Ultra',
+      'Redmi K70','Redmi K70 Pro','Redmi K70E','Redmi K70 Ultra',
+      'Redmi K80','Redmi K80 Pro','Redmi K80 Ultra','Redmi K90','Redmi K90 Pro Max',
+      'Redmi Turbo 3','Redmi Turbo 4','Redmi Turbo 4 Pro','Redmi Turbo 5','Redmi Turbo 5 Max'
+    ]},
+    { id:'pocof', label:'POCO F', list:[
+      'Pocophone F1','POCO F2 Pro','POCO F3','POCO F3 GT','POCO F4','POCO F4 GT','POCO F5','POCO F5 Pro',
+      'POCO F6','POCO F6 Pro','POCO F7','POCO F7 Pro','POCO F7 Ultra','POCO F8 Pro','POCO F8 Ultra'
+    ]},
+    { id:'pocox', label:'POCO X', list:[
+      'POCO X2','POCO X3','POCO X3 NFC','POCO X3 Pro','POCO X3 GT','POCO X4 Pro','POCO X4 GT',
+      'POCO X5','POCO X5 Pro','POCO X6','POCO X6 Pro','POCO X7','POCO X7 Pro','POCO X8','POCO X8 Pro'
+    ]},
+    { id:'pocom', label:'POCO M', list:[
+      'POCO M2','POCO M2 Pro','POCO M3','POCO M3 Pro','POCO M4','POCO M4 Pro','POCO M4 Pro 5G',
+      'POCO M5','POCO M5s','POCO M6','POCO M6 Pro','POCO M6 Plus','POCO M7','POCO M7 Pro','POCO M8'
+    ]},
+    { id:'pococ', label:'POCO C', list:[
+      'POCO C3','POCO C31','POCO C40','POCO C50','POCO C51','POCO C55','POCO C61','POCO C65','POCO C71','POCO C75','POCO C85'
+    ]},
+    { id:'blackshark', label:'Black Shark', list:[
+      'Black Shark','Black Shark Helo','Black Shark 2','Black Shark 2 Pro','Black Shark 3','Black Shark 3 Pro','Black Shark 3S',
+      'Black Shark 4','Black Shark 4 Pro','Black Shark 4S','Black Shark 4S Pro','Black Shark 5','Black Shark 5 Pro','Black Shark 5 RS'
+    ]}
+  ];
+
+  // Build enriched 321-model array with authentic specs & hardware traits
+  const MODELS = [];
+  RAW_CATALOG.forEach(cat => {
+    cat.list.forEach((name, idx) => {
+      const n = name.toLowerCase();
+      const isUltra = n.includes('ultra');
+      const isGaming = cat.id === 'blackshark' || n.includes('gaming') || n.includes('gt');
+      const isPopup = ['mi 9t','mi 9t pro','redmi k20','redmi k20 pro','redmi k20 pro premium','redmi k30 pro','redmi k30 pro zoom','poco f2 pro'].includes(n);
+      const hasRearScreen = ['mi 11 ultra','xiaomi 17 pro','xiaomi 17 pro max'].includes(n);
+      const isLeica = (cat.id === 'xiaomi' && (n.includes('12s') || n.includes('13') || n.includes('14') || n.includes('15') || n.includes('17')));
+      const isOld = /(mi [1-5]|redmi [1-6]|redmi note [1-6]|redmi note$|note 1s)/.test(n);
+      let soc = 'Snapdragon 8 Gen 3', antutu = 1850000, bat = 5000, charge = 67;
+      if (n.includes('17')) { soc = 'Snapdragon 8 Elite 2'; antutu = 3100000; bat = 6500; charge = 120; }
+      else if (n.includes('15s')) { soc = 'Xiaomi XRING O1 (3nm)'; antutu = 2750000; bat = 6100; charge = 90; }
+      else if (n.includes('15') || n.includes('k80') || n.includes('k90') || n.includes('f7') || n.includes('f8')) { soc = 'Snapdragon 8 Elite'; antutu = 2650000; bat = 6000; charge = 120; }
+      else if (n.includes('14') || n.includes('k70') || n.includes('f6') || n.includes('turbo')) { soc = 'Snapdragon 8 Gen 3'; antutu = 2100000; bat = 5300; charge = 120; }
+      else if (n.includes('13') || n.includes('k60') || n.includes('f5')) { soc = 'Snapdragon 8 Gen 2'; antutu = 1550000; bat = 5000; charge = 120; }
+      else if (n.includes('12') || n.includes('k50') || n.includes('black shark 5')) { soc = 'Snapdragon 8 Gen 1'; antutu = 1080000; bat = 4700; charge = 120; }
+      else if (n.includes('11') || n.includes('k40') || n.includes('f3') || n.includes('black shark 4')) { soc = 'Snapdragon 888'; antutu = 820000; bat = 4600; charge = 67; }
+      else if (n.includes('10') || n.includes('k30') || n.includes('f2') || n.includes('black shark 3')) { soc = 'Snapdragon 865'; antutu = 650000; bat = 4700; charge = 65; }
+      else if (cat.id === 'pococ' || n.includes('a') && cat.id === 'redmi') { soc = 'MediaTek Helio G85'; antutu = 260000; bat = 5000; charge = 18; }
+      else if (cat.id === 'note' || cat.id === 'pocox' || cat.id === 'pocom') { soc = 'Dimensity 8300-Ultra'; antutu = 1250000; bat = 5100; charge = 67; }
+      else if (isOld) { soc = 'Snapdragon 801 / 625'; antutu = 110000; bat = 3100; charge = 18; }
+
+      MODELS.push({
+        id: MODELS.length + 1,
+        cat: cat.id,
+        catLabel: cat.label,
+        name, soc, antutu, bat, charge,
+        isUltra, isGaming, isPopup, hasRearScreen, isLeica,
+        dualCell: charge >= 90 || isGaming,
+        wireless: isUltra || (cat.id === 'xiaomi' && !n.includes('lite') && !isOld),
+        irBlaster: true,
+        jack35: isOld || cat.id === 'redmi' || cat.id === 'pococ' || cat.id === 'pocom' || isGaming,
+        usbType: isOld ? 'Micro-USB' : 'USB-C',
+        accent: isGaming ? '#22c55e' : (cat.id.startsWith('poco') ? '#facc15' : (isUltra ? '#ff6900' : '#38bdf8'))
+      });
+    });
+  });
+
+  /* =========================================================================
+     3. 225 FUNCTIONS CATALOG (#001 TO #225)
+     ========================================================================= */
+  const FN_CATS = [
+    { id:1, icon:'🌡️', fr:'Thermique', en:'Thermal' },
+    { id:2, icon:'🔧', fr:'Outils', en:'Tools' },
+    { id:3, icon:'👁️', fr:'Visions', en:'Visions' },
+    { id:4, icon:'❄️', fr:'Refroidissement', en:'Cooling' },
+    { id:5, icon:'⚡', fr:'Overclock', en:'Overclock' },
+    { id:6, icon:'💥', fr:'Destruction', en:'Destruction' },
+    { id:7, icon:'🎮', fr:'Scénarios', en:'Scenarios' },
+    { id:8, icon:'📱', fr:'Modèles', en:'Models' },
+    { id:9, icon:'🔌', fr:'Diagnostic', en:'Diagnostics' },
+    { id:10, icon:'📐', fr:'Physique & Gyro', en:'Physics & Gyro' },
+    { id:11, icon:'🔊', fr:'Audio & UI', en:'Audio & UI' }
+  ];
+
+  const FUNCTIONS_225 = [];
+  const addFn = (cat, icon, fr, en, act) => FUNCTIONS_225.push({ id: FUNCTIONS_225.length + 1, cat, icon, fr, en, act });
+
+  // 1..25 Thermal presets
+  [-80,-60,-40,-20,-10,0,10,22,35,45,55,65,75,85,95,105,115,120,130,140,150].forEach(deg => {
+    addFn(1, deg < 0 ? '❄️' : (deg >= 100 ? '🔥' : '🌡️'), `Température ${deg}°C`, `Set Temp ${deg}°C`, () => setTemp(deg));
+  });
+  addFn(1,'⚡','Choc Thermique (-60°C → +110°C)','Thermal Shock (-60°C → +110°C)', () => { setTemp(-60); setTimeout(()=>setTemp(110), 450); });
+  addFn(1,'🧊','Cycle Gel Profond','Deep Freeze Cycle', () => { setTemp(-75); showToast('❄️ -75°C Cryo'); });
+  addFn(1,'☀️','Canicule 48°C','Heatwave 48°C', () => setTemp(48));
+  addFn(1,'🌋','Emballement Thermique','Thermal Runaway', () => { activeScenario = 'runaway'; showToast('🌋 Runaway!'); });
+
+  // 26..45 Bench Tools & Actions
+  const TOOLS = [
+    { id:'hand', icon:'✋', fr:'Main / Glisser', en:'Hand / Drag' },
+    { id:'hotair', icon:'🔥', fr:'Air Chaud 450°C', en:'Hot Air 450°C' },
+    { id:'cryo', icon:'❄️', fr:'Cryo-Spray -80°C', en:'Cryo-Spray -80°C' },
+    { id:'rosin', icon:'💨', fr:'Colophane + 4V', en:'Rosin + 4V Short' },
+    { id:'solder', icon:'🖊️', fr:'Fer à Souder', en:'Micro-Solder' },
+    { id:'screw', icon:'🪛', fr:'Tournevis', en:'Screwdriver' },
+    { id:'ipa', icon:'🧴', fr:'Nettoyant IPA 99%', en:'IPA 99% Cleaner' },
+    { id:'taser', icon:'⚡', fr:'Taser ESD 50kV', en:'ESD Taser 50kV' },
+    { id:'water', icon:'💧', fr:'Eau Salée IP68', en:'Saltwater IP68' },
+    { id:'blade', icon:'🔪', fr:'Lame Batterie', en:'Battery Blade' }
+  ];
+  TOOLS.forEach(tl => addFn(2, tl.icon, `Outil : ${tl.fr}`, `Tool: ${tl.en}`, () => selectTool(tl.id)));
+  addFn(2,'🪛','Dévisser Toutes les 6 Vis','Unscrew All 6 Screws', () => { screws.forEach(s=>s.removed=true); renderScrewTray(); playTone(600,0.06); });
+  addFn(2,'🔩','Revisser Toutes les 6 Vis','Reinstall All 6 Screws', () => { screws.forEach(s=>s.removed=false); renderScrewTray(); playTone(800,0.06); });
+  addFn(2,'🪟','Coque Arrière Transparente','Transparent Back Glass', () => setGlass('transparent'));
+  addFn(2,'🔓','Retirer Coque Arrière','Remove Back Glass', () => setGlass('removed'));
+  addFn(2,'⬛','Coque Arrière Opaque','Opaque Back Glass', () => setGlass('opaque'));
+  addFn(2,'🧴','Nettoyer Traces de Brûlure','Clean Burn Marks', () => { burnMarks = []; showToast('✨ Clean ESD Mat'); });
+  addFn(2,'🔋','Gonfler Batterie (Spicy Pillow)','Swell Battery (Spicy Pillow)', () => { setTemp(96); });
+  addFn(2,'📷','Déployer Caméra Pop-Up','Deploy Pop-Up Camera', () => { popupExtend = 1; playTone(520,0.12,'triangle',0.08); });
+  addFn(2,'📷','Rétracter Caméra Pop-Up','Retract Pop-Up Camera', () => { popupExtend = 0; playTone(380,0.12,'triangle',0.08); });
+  addFn(2,'🌈','Booster LEDs Gaming RGB','Boost Gaming RGB LEDs', () => { rgbBoost = !rgbBoost; });
+
+  // 46..60 Vision Modes
+  addFn(3,'👁️','Vision HD Réaliste','HD Realistic Vision', () => setVision('hd'));
+  addFn(3,'🌡️','Caméra Thermique FLIR','FLIR Thermal Camera', () => setVision('flir'));
+  addFn(3,'☢️','Rayons X (Billes BGA)','X-Ray Vision (BGA Balls)', () => setVision('xray'));
+  addFn(3,'🔌','Boardview Pro (Rails)','Boardview Pro (Rails)', () => setVision('boardview'));
+  addFn(3,'🔬','Microscope Loupe x10','Microscope x10 Loupe', () => setVision('microscope'));
+  for (let i = 1; i <= 10; i++) {
+    addFn(3,'🔍',`Zoom Inspection #${i}`,`Inspection Focus #${i}`, () => { setVision(['hd','flir','xray','boardview','microscope'][i%5]); });
+  }
+
+  // 61..80 Cooling Mods
+  const COOLING = [
+    { id:'stock', icon:'🧱', fr:'Stock (IceLoop)', en:'Stock (IceLoop)', bonus:0 },
+    { id:'lm', icon:'💧', fr:'Métal Liquide', en:'Liquid Metal', bonus:12 },
+    { id:'fan', icon:'🌀', fr:'FunCooler RGB', en:'FunCooler RGB', bonus:24 },
+    { id:'water', icon:'🧪', fr:'Watercooling UV', en:'UV Watercooling', bonus:36 },
+    { id:'ln2', icon:'🧊', fr:'Pot Azote LN2', en:'LN2 Pot', bonus:65 }
+  ];
+  COOLING.forEach(c => addFn(4, c.icon, `Refroidissement : ${c.fr}`, `Cooling: ${c.en}`, () => selectCooling(c.id)));
+  for (let i = 1; i <= 15; i++) {
+    addFn(4,'❄️',`Impulsion Cryo Niveau ${i}`,`Cryo Pulse Level ${i}`, () => { setTemp(Math.max(-80, ambientTemp - i * 4)); });
+  }
+
+  // 81..105 Overclock & Vcore
+  [60,75,90,100,110,120,130,140,150].forEach(f => addFn(5,'⚡',`Fréquence SoC ${f}%`,`SoC Frequency ${f}%`, () => setOC(f, vcorePct)));
+  [65,75,85,95,100,110,120,130,135].forEach(v => addFn(5,'🔋',`Tension Vcore ${(v/100).toFixed(2)}V`,`Vcore ${(v/100).toFixed(2)}V`, () => setOC(ocPct, v)));
+  addFn(5,'🚀','Overclock Extrême 150% + 1.35V','Extreme OC 150% + 1.35V', () => setOC(150, 135));
+  addFn(5,'💀','Déclencher Fastboot Bootloop','Trigger Fastboot Bootloop', () => setOC(145, 68));
+  addFn(5,'🛡️','Profil Undervolt Stable','Stable Undervolt Profile', () => setOC(100, 90));
+  addFn(5,'🏆','Benchmark AnTuTu Turbo','AnTuTu Turbo Benchmark', () => { setOC(135, 118); showToast('🏆 AnTuTu Turbo!'); });
+  addFn(5,'🌱','Mode Éco Batterie','Battery Eco Mode', () => setOC(70, 85));
+  addFn(5,'🔄','Reset OC / Vcore Usine','Factory Reset OC / Vcore', () => setOC(100, 100));
+  addFn(5,'⚡','HyperCharge 120W Surge','120W Surge HyperCharge', () => { setTemp(Math.min(150, ambientTemp + 18)); });
+
+  // 106..125 Destruction & KABOOM
+  addFn(6,'💥','Déclencher KABOOM Immédiat','Trigger Instant KABOOM', () => triggerExplosion('Manual Detonation'));
+  addFn(6,'🔧','Réassemblage Magnétique','Magnetic Reassembly', () => repairPhone());
+  addFn(6,'⚡','Décharge ESD 50kV sur SoC','50kV ESD Zap on SoC', () => { spawnSparks(cx, cy - 30*scale, 28); setTemp(ambientTemp + 22); triggerHaptic([40,20,80], 0.14); });
+  addFn(6,'🔪','Perforer Batterie Li-Po','Puncture Li-Po Battery', () => { triggerExplosion('Battery Punctured!'); });
+  addFn(6,'💧','Immersion Eau Salée','Saltwater Submersion', () => { spawnSparks(cx, cy + 40*scale, 20); health = Math.max(0, health - 35); });
+  for (let i = 1; i <= 15; i++) {
+    addFn(6,'🔥',`Stress Destructif Palier ${i}`,`Destructive Stress Tier ${i}`, () => { setTemp(Math.min(150, 70 + i * 5)); });
+  }
+
+  // 126..150 Scenarios & Game Modes
+  const SCENARIOS = [
+    { id:'none', icon:'⏹️', fr:'Arrêter Scénario', en:'Stop Scenario' },
+    { id:'genshin', icon:'🎮', fr:'Genshin 120FPS', en:'Genshin 120FPS' },
+    { id:'charge120', icon:'⚡', fr:'Charge 120W', en:'120W Charge' },
+    { id:'sun', icon:'☀️', fr:'Soleil 55°C', en:'Sun 55°C' },
+    { id:'antutu', icon:'📊', fr:'Boucle AnTuTu', en:'AnTuTu Loop' },
+    { id:'cryo', icon:'🧊', fr:'Test LN2 -70°C', en:'LN2 -70°C Test' },
+    { id:'runaway', icon:'🌋', fr:'Emballement', en:'Runaway' }
+  ];
+  SCENARIOS.forEach(sc => addFn(7, sc.icon, `Scénario : ${sc.fr}`, `Scenario: ${sc.en}`, () => { activeScenario = sc.id; showToast(lang==='fr'?sc.fr:sc.en); }));
+  addFn(7,'⚔️','Activer/Quitter Duel VS','Toggle Duel VS Mode', () => toggleDuel());
+  addFn(7,'🔥','Lancer Défi Survie','Start Survival Challenge', () => toggleSurvival());
+  addFn(7,'🛠️','Lancer Mode Carrière Réparateur','Start Repair Career Mode', () => toggleCareer());
+  for (let i = 1; i <= 15; i++) {
+    addFn(7,'🧪',`Protocole Labo #${i}`,`Lab Protocol #${i}`, () => { setTemp(20 + (i * 7) % 105); });
+  }
+
+  // 151..180 Quick Model Jumps
+  const ICONIC = [
+    'Mi 1','Mi 6','Mi MIX','Mi 8 Explorer Edition','Mi 9T Pro','Mi MIX Alpha','Mi 10 Ultra','Mi 11 Ultra',
+    'Xiaomi 12S Ultra','Xiaomi 13 Ultra','Xiaomi 14 Ultra','Xiaomi 15 Ultra','Xiaomi 15S Pro','Xiaomi 17 Pro Max','Xiaomi 17 Ultra',
+    'Redmi 1','Redmi 12','Redmi Note 7','Redmi Note 10 Pro','Redmi Note 13 Pro+','Redmi Note 14 Pro+','Redmi Note 15 Pro+',
+    'Redmi K20 Pro','Redmi K40 Gaming','Redmi K70 Ultra','Redmi K90 Pro Max','Redmi Turbo 5 Max',
+    'Pocophone F1','POCO X3 Pro','Black Shark 5 Pro'
+  ];
+  ICONIC.forEach(mName => addFn(8,'📱',`Charger ${mName}`,`Load ${mName}`, () => {
+    const found = MODELS.find(m => m.name === mName);
+    if (found) loadModel(found);
+  }));
+
+  // 181..200 Diagnostics & UART
+  for (let i = 1; i <= 20; i++) {
+    addFn(9,'🔌',`Test Rail PMIC #${i}`,`PMIC Rail Test #${i}`, () => {
+      logUart(`DIAG RAIL #${i}: ${(1.0 + i*0.18).toFixed(2)}V OK [${model.name}]`, '#38bdf8');
+      playTone(420 + i*25, 0.05, 'sine', 0.05);
+    });
+  }
+
+  // 201..215 Physics & Time
+  addFn(10,'⏱️','Ralenti Bullet-Time (0.25x)','Slow-Mo Bullet-Time (0.25x)', () => { timeScale = 0.25; showToast('⏱️ 0.25x'); });
+  addFn(10,'▶️','Vitesse Normale (1.0x)','Normal Speed (1.0x)', () => { timeScale = 1.0; showToast('▶️ 1.0x'); });
+  addFn(10,'⏩','Accéléré (2.0x)','Fast Forward (2.0x)', () => { timeScale = 2.0; showToast('⏩ 2.0x'); });
+  addFn(10,'🌕','Gravité Lunaire','Moon Gravity', () => { gravity = 0.16; gy = 0.16; gx = 0; showToast('🌕 Moon G'); });
+  addFn(10,'🌍','Gravité Terrestre','Earth Gravity', () => { gravity = 0.55; gy = 0.55; gx = 0; showToast('🌍 Earth G'); });
+  addFn(10,'🪐','Gravité Jupiter (Lourde)','Jupiter Heavy Gravity', () => { gravity = 1.15; gy = 1.15; gx = 0; showToast('🪐 Heavy G'); });
+  addFn(10,'⬅️','Incliner Gravité Gauche','Tilt Gravity Left', () => { gx = -0.7; gy = 0.1; gyroEnabled = true; updateGyroBtn(); });
+  addFn(10,'➡️','Incliner Gravité Droite','Tilt Gravity Right', () => { gx = 0.7; gy = 0.1; gyroEnabled = true; updateGyroBtn(); });
+  addFn(10,'⬆️','Inverser Gravité (Plafond)','Invert Gravity (Ceiling)', () => { gx = 0; gy = -0.7; gyroEnabled = true; updateGyroBtn(); });
+  addFn(10,'⬇️','Gravité Bas Standard','Standard Down Gravity', () => { gx = 0; gy = 0.55; });
+  for (let i = 1; i <= 5; i++) {
+    addFn(10,'🧲',`Impulsion Magnétique #${i}`,`Magnetic Pulse #${i}`, () => { shakeDebris(); });
+  }
+
+  // 216..220 Audio & UI
+  addFn(11,'🔊','Son ON/OFF','Audio ON/OFF', () => toggleSound());
+  addFn(11,'🌐','Changer Langue FR/EN','Switch Language FR/EN', () => toggleLanguage());
+  addFn(11,'🖥️','Basculer Layout PC/Mobile','Toggle PC/Mobile Layout', () => cycleLayout());
+  addFn(11,'🎲','Modèle Aléatoire (321)','Random Model (321)', () => loadModel(MODELS[Math.floor(Math.random()*MODELS.length)]));
+  addFn(11,'📊','Afficher/Masquer FPS','Toggle FPS Badge', () => document.getElementById('fpsBadge').classList.toggle('hidden'));
+
+  // 221..225 EXPLICIT SENSORS, VIBRATION & GRAVITY FUNCTIONS
+  addFn(11,'📳','Moteur Vibreur Haptique (#221)','Vibrate Engine (#221)', () => toggleVibrator());
+  addFn(10,'📐','Gravité Gyroscope Inclinaison (#222)','Gyroscope Tilt Gravity (#222)', () => toggleGyroSensors());
+  addFn(10,'🫨','Impulsion Secousse Débris (#223)','Shake Debris Impulse (#223)', () => shakeDebris());
+  addFn(10,'🛸','Débris Flottants Zero-G (#224)','Zero-G Floating Debris (#224)', () => toggleZeroG());
+  addFn(11,'🔊','Test Résonance Sub-Bass (#225)','Sub-Bass Resonance Test (#225)', () => {
+    triggerHaptic([120, 40, 220], 0.5);
+    screenShake = 14;
+    showToast('🔊 Sub-Bass 38–62 Hz!');
+  });
+
+  /* =========================================================================
+     4. SIMULATION STATE, WEB AUDIO, VIBRATION & GYROSCOPE ENGINE
+     ========================================================================= */
+  let model = MODELS.find(m => m.name === 'Xiaomi 15 Ultra') || MODELS[0];
+  let model2 = MODELS.find(m => m.name === 'Black Shark 5 Pro') || MODELS[MODELS.length - 1];
+  let layoutPref = 'auto'; // 'auto' | 'pc' | 'mobile'
+  let activeMobTab = 'tools';
+  let activeTool = 'hand';
+  let activeVision = 'hd';
+  let activeCooling = 'stock';
+  let activeScenario = 'none';
+  let glassMode = 'transparent';
+  let ambientTemp = 22, socTemp = 22, health = 100;
+  let ocPct = 100, vcorePct = 100, bootloop = false;
+  let duelMode = false, survivalMode = false, careerMode = false, zeroG = false;
+  let survivalTimer = 0, careerTarget = null;
+  let isExploded = false, isReassembling = false;
+  let popupExtend = 0, rgbBoost = false, rgbPhase = 0;
+  let timeScale = 1.0, gravity = 0.55;
+
+  // Vibration & Gyroscope State
+  let soundEnabled = true, vibratorEnabled = true;
+  let gyroEnabled = false, gx = 0, gy = 0.55;
+  let lastVibPulse = 0, lastShakeTime = 0, lastAcc = { x:0, y:0, z:0 };
+  let screenShake = 0, shockR = 0, shockA = 0, flashA = 0;
+
+  // Saved 225 Functions Progress
+  const usedFns = new Set(JSON.parse(localStorage.getItem('xm_inf_225_used') || '[]'));
+
+  // Canvas & Geometry
+  const canvas = document.getElementById('benchCanvas');
+  const ctx = canvas.getContext('2d');
+  const tempGraphCanvas = document.getElementById('tempGraph');
+  const tempGraphCtx = tempGraphCanvas.getContext('2d');
+  const oscCanvas = document.getElementById('oscCanvas');
+  const oscCtx = oscCanvas.getContext('2d');
+
+  let cw = 640, ch = 480, cx = 320, cy = 240, scale = 1;
+  let parts = [], screws = [], particles = [], burnMarks = [], cracks = [];
+  let tempHistory = new Array(60).fill(22);
+  let pointer = { x:0, y:0, down:false, dragged:null };
+
+  // Web Audio API (Zero external files)
+  let audioCtx = null;
+  function initAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+  }
+  function playTone(freq, dur = 0.08, type = 'sine', vol = 0.08) {
+    if (!soundEnabled) return;
+    initAudio(); if (!audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o.stop(now + dur + 0.01);
+    } catch(e) {}
+  }
+  function playSubBass(dur = 0.45, fStart = 62, fEnd = 38) {
+    if (!vibratorEnabled || !soundEnabled) return;
+    initAudio(); if (!audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(fStart, now);
+      o.frequency.exponentialRampToValueAtTime(fEnd, now + dur);
+      g.gain.setValueAtTime(0.55, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o.stop(now + dur + 0.02);
+    } catch(e) {}
+  }
+  function triggerHaptic(pattern, subBassDur = 0) {
+    if (!vibratorEnabled) return;
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e) {}
+    if (subBassDur > 0) playSubBass(subBassDur);
+  }
+
+  // Gyroscope & Accelerometer Listeners
+  function onDeviceOrientation(e) {
+    if (!gyroEnabled || zeroG) return;
+    const gamma = Math.max(-60, Math.min(60, e.gamma || 0));
+    const beta = Math.max(-60, Math.min(60, e.beta || 0));
+    gx = (gamma / 45) * 0.85;
+    gy = (beta / 45) * 0.85;
+  }
+  function onDeviceMotion(e) {
+    if (!gyroEnabled) return;
+    const acc = e.accelerationIncludingGravity;
+    if (!acc) return;
+    const dx = Math.abs((acc.x || 0) - lastAcc.x);
+    const dy = Math.abs((acc.y || 0) - lastAcc.y);
+    const dz = Math.abs((acc.z || 0) - lastAcc.z);
+    lastAcc = { x: acc.x || 0, y: acc.y || 0, z: acc.z || 0 };
+    if (dx + dy + dz > 24 && performance.now() - lastShakeTime > 550) {
+      lastShakeTime = performance.now();
+      shakeDebris();
+    }
+  }
+  async function toggleGyroSensors() {
+    initAudio();
+    if (gyroEnabled) {
+      gyroEnabled = false; gx = 0; gy = zeroG ? 0 : gravity;
+      window.removeEventListener('deviceorientation', onDeviceOrientation);
+      window.removeEventListener('devicemotion', onDeviceMotion);
+      updateGyroBtn();
+      showToast(t('toastGyroOff'));
+      return;
+    }
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const res = await DeviceOrientationEvent.requestPermission();
+        if (res !== 'granted') { showToast(t('toastGyroDenied')); return; }
+      }
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        await DeviceMotionEvent.requestPermission().catch(()=>{});
+      }
+      gyroEnabled = true; zeroG = false;
+      window.addEventListener('deviceorientation', onDeviceOrientation);
+      window.addEventListener('devicemotion', onDeviceMotion);
+      updateGyroBtn();
+      showToast(t('toastGyroOn'));
+      logUart('SENSORS: Gyroscope Tilt Gravity & Shake ACTIVE', '#4ade80');
+    } catch(err) {
+      gyroEnabled = true; updateGyroBtn();
+      showToast(t('gyroPc'));
+    }
+  }
+  function updateGyroBtn() {
+    const b = document.getElementById('btnGyro');
+    const lbl = document.getElementById('gyroLbl');
+    b.classList.toggle('btn-active', gyroEnabled);
+    lbl.textContent = gyroEnabled ? t('gyroOn') : t('gyroOff');
+  }
+  function shakeDebris() {
+    initAudio();
+    screenShake = 16;
+    triggerHaptic([50, 30, 80], 0.18);
+    playTone(310, 0.08, 'triangle', 0.09);
+    if (!isExploded) { showToast(t('toastShakeHint')); return; }
+    for (const p of parts) {
+      if (p.removed) continue;
+      p.vx += (Math.random() - 0.5) * 20;
+      p.vy += (Math.random() - 0.65) * 20;
+      p.va += (Math.random() - 0.5) * 0.45;
+    }
+    showToast(t('toastShake'));
+    logUart('SHAKE: Debris launched with spin & impulse!', '#fbbf24');
+  }
+
+  /* =========================================================================
+     5. INTERNAL COMPONENTS BUILDER & PHYSICS
+     ========================================================================= */
+  function buildPhoneParts() {
+    parts = [
+      { id:'chassis', label:'Chassis', ox:0, oy:0, w:210, h:410, color:'#1e293b', x:0, y:0, vx:0, vy:0, angle:0, va:0, removed:false },
+      { id:'cam', label: model.isLeica ? 'LEICA 1"' : 'Camera', ox: model.isUltra ? 0 : -46, oy:-132, w: model.isUltra ? 104 : 68, h: model.isUltra ? 104 : 92, color:'#0f172a', x:0, y:0, vx:0, vy:0, angle:0, va:0, removed:false },
+      { id:'mobo', label:'Motherboard', ox:32, oy:-120, w:110, h:102, color:'#064e3b', x:0, y:0, vx:0, vy:0, angle:0, va:0, removed:false },
+      { id:'cpu', label: model.soc.split(' ')[0], ox:36, oy:-116, w:44, h:44, color:'#334155', x:0, y:0, vx:0, vy:0, angle:0, va:0, removed:false },
+      { id:'iceloop', label:'IceLoop VC', ox:0, oy:-36, w:128, h:58, color:'#b45309', x:0, y:0, vx:0, vy:0, angle:0, va:0, removed:false },
+      { id:'battery', label:`${model.bat}mAh`, ox:0, oy:48, w:152, h:148, color:'#1e293b', x:0, y:0, vx:0, vy:0, angle:0, va:0, removed:false },
+      { id:'subboard', label: model.usbType, ox:0, oy:158, w:156, h:46, color:'#065f46', x:0, y:0, vx:0, vy:0, angle:0, va:0, removed:false },
+      { id:'speaker', label:'Speaker', ox:-48, oy:158, w:48, h:34, color:'#334155', x:0, y:0, vx:0, vy:0, angle:0, va:0, removed:false },
+      { id:'motor', label:'X-Axis', ox:52, oy:158, w:36, h:28, color:'#475569', x:0, y:0, vx:0, vy:0, angle:0, va:0, removed:false },
+      { id:'shard1', label:'Glass', ox:-55, oy:-40, w:54, h:64, color:'rgba(148,163,184,0.35)', x:0, y:0, vx:0, vy:0, angle:0, va:0, removed:false, shard:true },
+      { id:'shard2', label:'Glass', ox:58, oy:60, w:52, h:58, color:'rgba(148,163,184,0.35)', x:0, y:0, vx:0, vy:0, angle:0, va:0, removed:false, shard:true }
+    ];
+    screws = [
+      { id:0, ox:-86, oy:-182, removed:false }, { id:1, ox:86, oy:-182, removed:false },
+      { id:2, ox:-86, oy:0, removed:false },    { id:3, ox:86, oy:0, removed:false },
+      { id:4, ox:-86, oy:182, removed:false },  { id:5, ox:86, oy:182, removed:false }
+    ];
+    syncParts();
+    renderScrewTray();
+  }
+
+  function syncParts() {
+    for (const p of parts) {
+      p.x = cx + p.ox * scale;
+      p.y = cy + p.oy * scale;
+      p.vx = 0; p.vy = 0; p.angle = 0; p.va = 0;
+    }
+  }
+
+  function triggerExplosion(reason) {
+    if (isExploded) return;
+    isExploded = true; health = 0; screenShake = 36; shockR = 12; shockA = 1; flashA = 0.92;
+    burnMarks.push({ x: cx, y: cy, r: 140 * scale });
+    if (burnMarks.length > 4) burnMarks.shift();
+    playTone(90, 0.45, 'sawtooth', 0.22);
+    triggerHaptic([150, 40, 260, 50, 450], 0.85);
+    spawnSparks(cx, cy, 48);
+    for (const p of parts) {
+      const ang = Math.atan2(p.oy || (Math.random()-0.5), p.ox || (Math.random()-0.5)) + (Math.random()-0.5)*0.9;
+      const spd = 7 + Math.random() * 14;
+      p.vx = Math.cos(ang) * spd;
+      p.vy = Math.sin(ang) * spd - 4;
+      p.va = (Math.random() - 0.5) * 0.32;
+    }
+    logUart(`KABOOM!! [${model.name}] ${reason}`, '#ef4444');
+    showToast(`💥 KABOOM!! ${model.name}`);
+  }
+
+  function repairPhone() {
+    isExploded = false; isReassembling = true; health = 100; bootloop = false;
+    cracks = []; setTemp(22); setOC(100, 100); activeScenario = 'none';
+    screws.forEach(s => s.removed = false);
+    parts.forEach(p => p.removed = false);
+    renderScrewTray();
+    playTone(620, 0.12, 'sine', 0.08);
+    triggerHaptic(25);
+    logUart(`REPAIR: Magnetic reassembly complete [${model.name}]`, '#4ade80');
+  }
+
+  function spawnSparks(x, y, count = 12) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 6;
+      particles.push({
+        x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s,
+        life: 1, decay: 0.025 + Math.random()*0.03,
+        color: Math.random() < 0.5 ? '#fbbf24' : '#f97316', size: 2 + Math.random()*2.5
+      });
+    }
+  }
+
+  function updatePhysics() {
+    if (isReassembling) {
+      let done = true;
+      for (const p of parts) {
+        const tx = cx + p.ox * scale, ty = cy + p.oy * scale;
+        p.x += (tx - p.x) * 0.18; p.y += (ty - p.y) * 0.18; p.angle += (0 - p.angle) * 0.18;
+        if (Math.hypot(tx - p.x, ty - p.y) > 1.2) done = false;
+      }
+      if (done) { isReassembling = false; syncParts(); }
+      return;
+    }
+    if (!isExploded) { syncParts(); return; }
+    const curGx = zeroG ? 0 : (gyroEnabled ? gx : 0);
+    const curGy = zeroG ? 0 : (gyroEnabled ? gy : gravity);
+    for (const p of parts) {
+      if (p.removed) continue;
+      if (pointer.dragged === p) {
+        p.vx = (pointer.x - p.x) * 0.35; p.vy = (pointer.y - p.y) * 0.35;
+        p.x = pointer.x; p.y = pointer.y; continue;
+      }
+      p.vx += curGx * timeScale; p.vy += curGy * timeScale;
+      p.x += p.vx * timeScale; p.y += p.vy * timeScale; p.angle += p.va * timeScale;
+      const hw = (p.w * scale) * 0.32, hh = (p.h * scale) * 0.32;
+      let hit = false;
+      if (p.y + hh > ch) { p.y = ch - hh; if (Math.abs(p.vy) > 4) hit = true; p.vy *= -0.58; p.vx *= 0.88; }
+      if (p.y - hh < 0)  { p.y = hh;      if (Math.abs(p.vy) > 4) hit = true; p.vy *= -0.58; }
+      if (p.x + hw > cw) { p.x = cw - hw; if (Math.abs(p.vx) > 4) hit = true; p.vx *= -0.58; }
+      if (p.x - hw < 0)  { p.x = hw;      if (Math.abs(p.vx) > 4) hit = true; p.vx *= -0.58; }
+      if (hit && Math.random() < 0.25) { playTone(260 + Math.random()*180, 0.04, 'triangle', 0.04); triggerHaptic(12); }
+      p.vx *= 0.992; p.vy *= 0.992; p.va *= 0.985;
+    }
+  }
+
+  /* =========================================================================
+     6. RENDERING ENGINE (60 FPS CANVAS 2D + 5 VISIONS + GRAVITY COMPASS)
+     ========================================================================= */
+  function resizeCanvas() {
+    const holder = document.getElementById('canvasHolder');
+    const rect = holder.getBoundingClientRect();
+    cw = Math.max(300, Math.floor(rect.width || window.innerWidth || 360));
+    ch = Math.max(240, Math.floor(rect.height || 360));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = cw * dpr; canvas.height = ch * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx = cw / 2; cy = ch / 2;
+    scale = Math.min((cw * (duelMode ? 0.42 : 0.82)) / 240, (ch * 0.84) / 430, 1.15);
+    if (!isExploded && !isReassembling) syncParts();
+  }
+
+  function heatColor(temp) {
+    if (temp < 0) return '#38bdf8';
+    if (temp < 55) return '#334155';
+    if (temp < 85) return '#ea580c';
+    if (temp < 110) return '#ef4444';
+    return '#fef08a';
+  }
+
+  function drawRoundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
+  }
+
+  function drawPart(p) {
+    if (p.removed || (p.shard && !isExploded)) return;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    const w = p.w * scale, h = p.h * scale;
+
+    if (p.id === 'chassis') {
+      // Pop-Up Camera if supported
+      if (model.isPopup && popupExtend > 0.02) {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-16*scale, -h/2 - 22*scale*popupExtend, 32*scale, 24*scale*popupExtend);
+      }
+      // Gaming shoulder triggers & RGB
+      if (model.isGaming) {
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(w/2 - 2, -h*0.32, 6*scale, 34*scale);
+        ctx.fillRect(w/2 - 2, h*0.16, 6*scale, 34*scale);
+      }
+      drawRoundedRect(-w/2, -h/2, w, h, 26*scale);
+      ctx.fillStyle = activeVision === 'xray' ? '#071324' : '#111827';
+      ctx.fill();
+      ctx.lineWidth = 3*scale;
+      ctx.strokeStyle = model.isGaming ? `hsl(${(rgbPhase*90)%360},90%,55%)` : '#475569';
+      ctx.stroke();
+      // IR Blaster dot
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(38*scale, -h/2 + 4*scale, 3*scale, 0, Math.PI*2); ctx.fill();
+    } else if (p.id === 'cam') {
+      ctx.fillStyle = '#090d16';
+      ctx.strokeStyle = model.isLeica ? '#ff6900' : '#475569';
+      ctx.lineWidth = 2*scale;
+      if (model.isUltra) {
+        ctx.beginPath(); ctx.arc(0, 0, w/2, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        // 3 Leica Lenses
+        [[-18,-14],[18,-14],[0,18]].forEach(([lx,ly]) => {
+          ctx.beginPath(); ctx.arc(lx*scale, ly*scale, 13*scale, 0, Math.PI*2);
+          ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.stroke();
+        });
+        ctx.fillStyle = '#ff6900'; ctx.font = `800 ${9*scale}px sans-serif`; ctx.textAlign = 'center';
+        ctx.fillText('LEICA', 0, 3*scale);
+      } else {
+        drawRoundedRect(-w/2, -h/2, w, h, 14*scale); ctx.fill(); ctx.stroke();
+        [-22, 0, 22].forEach(ly => {
+          ctx.beginPath(); ctx.arc(0, ly*scale, 10*scale, 0, Math.PI*2);
+          ctx.fillStyle = '#1e293b'; ctx.fill(); ctx.strokeStyle = '#64748b'; ctx.stroke();
+        });
+      }
+      if (model.hasRearScreen) {
+        ctx.fillStyle = '#0ea5e9';
+        ctx.fillRect(w/2 + 4*scale, -18*scale, 28*scale, 36*scale);
+        ctx.fillStyle = '#fff'; ctx.font = `700 ${7*scale}px monospace`; ctx.textAlign = 'center';
+        ctx.fillText('14:44', w/2 + 18*scale, 3*scale);
+      }
+    } else if (p.id === 'mobo') {
+      drawRoundedRect(-w/2, -h/2, w, h, 8*scale);
+      ctx.fillStyle = activeVision === 'boardview' ? '#082f49' : '#064e3b';
+      ctx.fill();
+      ctx.strokeStyle = activeVision === 'boardview' ? '#38bdf8' : '#10b981';
+      ctx.lineWidth = 1.5*scale; ctx.stroke();
+      // PMIC / UFS / Surge IC labels
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-w/2 + 8*scale, -h/2 + 8*scale, 26*scale, 18*scale);
+      ctx.fillRect(-w/2 + 8*scale, h/2 - 26*scale, 32*scale, 18*scale);
+      ctx.fillStyle = '#94a3b8'; ctx.font = `700 ${7*scale}px monospace`; ctx.textAlign = 'left';
+      ctx.fillText('SURGE', -w/2 + 10*scale, -h/2 + 20*scale);
+      ctx.fillText('UFS 4.0', -w/2 + 10*scale, h/2 - 14*scale);
+    } else if (p.id === 'cpu') {
+      drawRoundedRect(-w/2, -h/2, w, h, 5*scale);
+      ctx.fillStyle = heatColor(socTemp);
+      ctx.fill();
+      ctx.strokeStyle = socTemp > 85 ? '#fef08a' : '#94a3b8';
+      ctx.lineWidth = 1.5*scale; ctx.stroke();
+      if (activeVision === 'xray') {
+        ctx.fillStyle = '#38bdf8';
+        for (let bx=-14; bx<=14; bx+=7) for (let by=-14; by<=14; by+=7) {
+          ctx.beginPath(); ctx.arc(bx*scale, by*scale, 1.4*scale, 0, Math.PI*2); ctx.fill();
+        }
+      } else {
+        ctx.fillStyle = '#fff'; ctx.font = `800 ${7*scale}px monospace`; ctx.textAlign = 'center';
+        ctx.fillText(p.label.slice(0,8), 0, 3*scale);
+      }
+    } else if (p.id === 'iceloop') {
+      drawRoundedRect(-w/2, -h/2, w, h, 8*scale);
+      ctx.fillStyle = activeCooling === 'ln2' ? '#38bdf8' : (activeCooling === 'water' ? '#a855f7' : '#b45309');
+      ctx.fill();
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.2*scale; ctx.stroke();
+      ctx.fillStyle = '#fffbeb'; ctx.font = `700 ${8*scale}px monospace`; ctx.textAlign = 'center';
+      ctx.fillText(activeCooling === 'stock' ? 'IceLoop VC' : activeCooling.toUpperCase(), 0, 3*scale);
+    } else if (p.id === 'battery') {
+      const swell = socTemp > 85 ? 1 + Math.min(0.22, (socTemp - 85) * 0.006) : 1;
+      drawRoundedRect(-w*swell/2, -h*swell/2, w*swell, h*swell, 10*scale);
+      ctx.fillStyle = socTemp > 95 ? '#450a0a' : '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = socTemp > 90 ? '#ef4444' : '#475569';
+      ctx.lineWidth = 2*scale; ctx.stroke();
+      if (model.dualCell) {
+        ctx.beginPath(); ctx.moveTo(0, -h*swell/2); ctx.lineTo(0, h*swell/2);
+        ctx.strokeStyle = '#334155'; ctx.stroke();
+      }
+      if (model.wireless) {
+        ctx.beginPath(); ctx.arc(0, 0, 38*scale, 0, Math.PI*2);
+        ctx.strokeStyle = 'rgba(245,158,11,0.55)'; ctx.lineWidth = 4*scale; ctx.stroke();
+      }
+      ctx.fillStyle = '#cbd5e1'; ctx.font = `700 ${10*scale}px monospace`; ctx.textAlign = 'center';
+      ctx.fillText(`${model.bat}mAh • ${model.charge}W`, 0, 4*scale);
+    } else {
+      drawRoundedRect(-w/2, -h/2, w, h, 6*scale);
+      ctx.fillStyle = p.color; ctx.fill();
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1*scale; ctx.stroke();
+      ctx.fillStyle = '#cbd5e1'; ctx.font = `700 ${7*scale}px monospace`; ctx.textAlign = 'center';
+      ctx.fillText(p.label, 0, 3*scale);
+    }
+    ctx.restore();
+  }
+
+  function drawOverlayEffects() {
+    // Rear Glass overlay (when intact)
+    if (!isExploded && glassMode !== 'removed') {
+      ctx.save();
+      drawRoundedRect(cx - 105*scale, cy - 205*scale, 210*scale, 410*scale, 26*scale);
+      ctx.fillStyle = glassMode === 'opaque' ? 'rgba(15,23,42,0.92)' : 'rgba(148,163,184,0.10)';
+      ctx.fill();
+      ctx.restore();
+    }
+    // 6 Micro-Screws
+    if (!isExploded) {
+      screws.forEach(s => {
+        if (s.removed) return;
+        const sx = cx + s.ox * scale, sy = cy + s.oy * scale;
+        ctx.beginPath(); ctx.arc(sx, sy, 4.5*scale, 0, Math.PI*2);
+        ctx.fillStyle = '#94a3b8'; ctx.fill();
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1; ctx.stroke();
+      });
+    }
+    // Frost below 0°C
+    if (ambientTemp < 0) {
+      const alpha = Math.min(0.65, Math.abs(ambientTemp) / 90);
+      ctx.fillStyle = `rgba(186,230,253,${alpha * 0.25})`;
+      ctx.fillRect(0, 0, cw, ch);
+    }
+    // FLIR Thermal Vision Filter
+    if (activeVision === 'flir') {
+      const grad = ctx.createRadialGradient(cx + 30*scale, cy - 100*scale, 10, cx, cy, 220*scale);
+      if (socTemp > 85) { grad.addColorStop(0, 'rgba(255,255,180,0.82)'); grad.addColorStop(0.4, 'rgba(239,68,68,0.65)'); grad.addColorStop(1, 'rgba(30,27,75,0.55)'); }
+      else if (socTemp < 5) { grad.addColorStop(0, 'rgba(56,189,248,0.65)'); grad.addColorStop(1, 'rgba(15,23,42,0.55)'); }
+      else { grad.addColorStop(0, 'rgba(249,115,22,0.55)'); grad.addColorStop(0.5, 'rgba(126,34,206,0.45)'); grad.addColorStop(1, 'rgba(15,23,42,0.5)'); }
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, cw, ch);
+      // Crosshair
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pointer.x - 14, pointer.y); ctx.lineTo(pointer.x + 14, pointer.y);
+      ctx.moveTo(pointer.x, pointer.y - 14); ctx.lineTo(pointer.x, pointer.y + 14); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '700 10px monospace';
+      ctx.fillText(`${socTemp.toFixed(1)}°C`, pointer.x + 10, pointer.y - 10);
+    }
+    // Microscope x10 Loupe
+    if (activeVision === 'microscope') {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 58, 0, Math.PI*2);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = 'rgba(56,189,248,0.12)'; ctx.fill();
+      ctx.fillStyle = '#38bdf8'; ctx.font = '700 10px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('x10 MACRO', pointer.x, pointer.y - 64);
+      ctx.restore();
+    }
+    // Fastboot Bootloop overlay
+    if (bootloop && !isExploded) {
+      ctx.fillStyle = 'rgba(0,0,0,0.78)';
+      ctx.fillRect(cx - 95*scale, cy - 40*scale, 190*scale, 80*scale);
+      ctx.fillStyle = '#f97316'; ctx.font = `800 ${16*scale}px monospace`; ctx.textAlign = 'center';
+      ctx.fillText('FASTBOOT', cx, cy);
+      ctx.fillStyle = '#94a3b8'; ctx.font = `600 ${9*scale}px monospace`;
+      ctx.fillText('UNDERVOLT CRASH', cx, cy + 18*scale);
+    }
+    // Duel VS second phone indicator
+    if (duelMode) {
+      ctx.fillStyle = 'rgba(15,23,42,0.85)';
+      ctx.fillRect(cw - 140, ch - 46, 132, 38);
+      ctx.strokeStyle = '#38bdf8'; ctx.strokeRect(cw - 140, ch - 46, 132, 38);
+      ctx.fillStyle = '#fff'; ctx.font = '700 10px monospace'; ctx.textAlign = 'left';
+      ctx.fillText(`VS: ${model2.name.slice(0,14)}`, cw - 134, ch - 30);
+      ctx.fillStyle = '#fb923c';
+      ctx.fillText(`SoC: ${(socTemp * 0.94).toFixed(1)}°C`, cw - 134, ch - 16);
+    }
+    // Gravity Compass HUD (top-right when Gyro or Explosion active)
+    if (gyroEnabled || isExploded || zeroG) {
+      const rx = cw - 34, ry = 34, R = 20;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(rx, ry, R, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(10,16,31,0.85)'; ctx.fill();
+      ctx.strokeStyle = zeroG ? '#a855f7' : (gyroEnabled ? '#4ade80' : '#64748b');
+      ctx.lineWidth = 2; ctx.stroke();
+      if (zeroG) {
+        ctx.fillStyle = '#a855f7'; ctx.font = '800 9px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('0G', rx, ry + 3);
+      } else {
+        const vx = Math.max(-16, Math.min(16, (gyroEnabled ? gx : 0) * 22));
+        const vy = Math.max(-16, Math.min(16, (gyroEnabled ? gy : gravity) * 22));
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx + vx, ry + vy);
+        ctx.strokeStyle = '#ff6900'; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.beginPath(); ctx.arc(rx + vx, ry + vy, 3, 0, Math.PI*2);
+        ctx.fillStyle = '#fff'; ctx.fill();
+      }
+      ctx.fillStyle = '#94a3b8'; ctx.font = '700 8px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('GRAV', rx, ry + R + 10);
+      ctx.restore();
+    }
+  }
+
+  let lastFrame = performance.now(), frames = 0, fpsTimer = 0, oscPhase = 0;
+  function animate(now = performance.now()) {
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now; frames++; fpsTimer += dt; rgbPhase += dt; oscPhase += dt * 8;
+    if (fpsTimer >= 0.5) {
+      document.getElementById('fpsBadge').textContent = `${Math.round(frames / fpsTimer)} FPS`;
+      frames = 0; fpsTimer = 0;
+    }
+
+    // Scenarios & Thermal Simulation
+    if (activeScenario === 'genshin') ambientTemp = Math.min(92, ambientTemp + dt * 6);
+    else if (activeScenario === 'charge120') ambientTemp = Math.min(84, ambientTemp + dt * 5);
+    else if (activeScenario === 'sun') ambientTemp = Math.min(72, ambientTemp + dt * 4);
+    else if (activeScenario === 'antutu') ambientTemp = Math.min(98, ambientTemp + dt * 7);
+    else if (activeScenario === 'cryo') ambientTemp = Math.max(-72, ambientTemp - dt * 14);
+    else if (activeScenario === 'runaway') ambientTemp = Math.min(145, ambientTemp + dt * 15);
+
+    const coolBonus = (COOLING.find(c => c.id === activeCooling) || COOLING[0]).bonus;
+    const ocHeat = (ocPct - 100) * 0.35 + (vcorePct - 100) * 0.25;
+    const targetSoc = Math.max(-80, Math.min(150, ambientTemp + ocHeat - coolBonus * 0.45));
+    socTemp += (targetSoc - socTemp) * 0.08;
+
+    if (survivalMode && !isExploded) {
+      survivalTimer += dt;
+      ambientTemp = Math.min(140, ambientTemp + dt * 4.5);
+    }
+    if (!isExploded && socTemp >= 120) triggerExplosion('Thermal Limit 120°C Exceeded');
+
+    // Warning Vibration Pulses (>90°C and faster >105°C)
+    if (!isExploded && socTemp >= 90) {
+      const interval = socTemp >= 105 ? 360 : 750;
+      if (now - lastVibPulse > interval) {
+        lastVibPulse = now;
+        triggerHaptic(socTemp >= 105 ? 45 : 25, socTemp >= 105 ? 0.12 : 0.06);
+      }
+    }
+
+    // Active tool continuous effect while holding pointer
+    if (pointer.down && !isExploded) {
+      if (activeTool === 'hotair') { ambientTemp = Math.min(150, ambientTemp + dt * 35); spawnSparks(pointer.x, pointer.y, 1); }
+      else if (activeTool === 'cryo') { ambientTemp = Math.max(-80, ambientTemp - dt * 38); }
+      else if (activeTool === 'taser') { spawnSparks(pointer.x, pointer.y, 3); ambientTemp = Math.min(150, ambientTemp + dt * 20); }
+    }
+
+    updatePhysics();
+
+    // Draw ESD Mat Background
+    ctx.save();
+    if (screenShake > 0.3) {
+      ctx.translate((Math.random()-0.5)*screenShake, (Math.random()-0.5)*screenShake);
+      screenShake *= 0.88;
+    }
+    ctx.fillStyle = '#0b1324';
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.strokeStyle = 'rgba(56,189,248,0.06)'; ctx.lineWidth = 1;
+    for (let x = 0; x < cw; x += 28) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,ch); ctx.stroke(); }
+    for (let y = 0; y < ch; y += 28) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(cw,y); ctx.stroke(); }
+
+    // Burn marks
+    burnMarks.forEach(b => {
+      const g = ctx.createRadialGradient(b.x, b.y, 5, b.x, b.y, b.r);
+      g.addColorStop(0, 'rgba(0,0,0,0.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill();
+    });
+
+    // Draw Parts
+    parts.forEach(drawPart);
+    drawOverlayEffects();
+
+    // Smoke >70°C & Particles
+    if (!isExploded && socTemp > 70 && Math.random() < 0.35) {
+      particles.push({ x: cx + (Math.random()-0.5)*60*scale, y: cy - 80*scale, vx: (Math.random()-0.5)*0.8, vy: -1.5, life: 1, decay: 0.02, color: 'rgba(148,163,184,0.45)', size: 7 });
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx; pt.y += pt.vy; pt.life -= pt.decay;
+      if (pt.life <= 0) { particles.splice(i, 1); continue; }
+      ctx.globalAlpha = pt.life; ctx.fillStyle = pt.color;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Shockwave & Flash
+    if (shockA > 0.02) {
+      ctx.beginPath(); ctx.arc(cx, cy, shockR, 0, Math.PI*2);
+      ctx.strokeStyle = `rgba(255,140,0,${shockA})`; ctx.lineWidth = 4; ctx.stroke();
+      shockR += 16; shockA *= 0.88;
+    }
+    if (flashA > 0.02) {
+      ctx.fillStyle = `rgba(255,245,220,${flashA})`; ctx.fillRect(0, 0, cw, ch);
+      flashA *= 0.84;
+    }
+    ctx.restore();
+
+    // Update Telemetry & Mini Graphs
+    updateTelemetry();
+    requestAnimationFrame(animate);
+  }
+
+  let teleTick = 0;
+  function updateTelemetry() {
+    teleTick++;
+    if (teleTick % 6 !== 0) return;
+    document.getElementById('tempSlider').value = ambientTemp;
+    const td = document.getElementById('tempDisplay');
+    td.textContent = `${ambientTemp.toFixed(1)}°C`;
+    td.style.color = ambientTemp < 0 ? '#38bdf8' : (ambientTemp > 85 ? '#ef4444' : '#4ade80');
+
+    const throttle = socTemp > 65 ? Math.min(75, Math.round((socTemp - 65) * 1.4)) : 0;
+    const watts = (2.2 + Math.max(0, (socTemp - 20) * 0.14) * (ocPct/100)).toFixed(1);
+    const volts = Math.max(3.1, 4.2 - Math.max(0, (socTemp - 40) * 0.01)).toFixed(2);
+    document.getElementById('stSoc').textContent = `${socTemp.toFixed(1)}°C`;
+    document.getElementById('stBat').textContent = `${volts}V`;
+    document.getElementById('stPwr').textContent = `${watts}W`;
+    document.getElementById('stThr').textContent = `${throttle}%`;
+    document.getElementById('healthBadge').textContent = `${Math.round(health)}%`;
+
+    const sh = document.getElementById('statusHud');
+    if (isExploded) { sh.textContent = t('exploded'); sh.style.color = '#ef4444'; }
+    else if (bootloop) { sh.textContent = t('bootloop'); sh.style.color = '#f97316'; }
+    else if (socTemp >= 100) { sh.textContent = t('crit'); sh.style.color = '#ef4444'; }
+    else if (socTemp >= 70) { sh.textContent = t('hot'); sh.style.color = '#f59e0b'; }
+    else if (socTemp < 0) { sh.textContent = t('cryo'); sh.style.color = '#38bdf8'; }
+    else { sh.textContent = survivalMode ? `🔥 ${survivalTimer.toFixed(1)}s` : t('stable'); sh.style.color = '#4ade80'; }
+
+    // Thermal Graph
+    tempHistory.push(socTemp); if (tempHistory.length > 60) tempHistory.shift();
+    const gw = tempGraphCanvas.width = tempGraphCanvas.clientWidth || 240;
+    const gh = tempGraphCanvas.height = 64;
+    tempGraphCtx.clearRect(0, 0, gw, gh);
+    tempGraphCtx.beginPath();
+    tempHistory.forEach((v, i) => {
+      const x = (i / 59) * gw, y = gh - ((v + 80) / 230) * gh;
+      i === 0 ? tempGraphCtx.moveTo(x, y) : tempGraphCtx.lineTo(x, y);
+    });
+    tempGraphCtx.strokeStyle = socTemp > 85 ? '#ef4444' : '#38bdf8';
+    tempGraphCtx.lineWidth = 2; tempGraphCtx.stroke();
+
+    // Oscilloscope
+    const ow = oscCanvas.width = oscCanvas.clientWidth || 240;
+    const oh = oscCanvas.height = 64;
+    oscCtx.clearRect(0, 0, ow, oh);
+    oscCtx.beginPath();
+    const amp = isExploded ? 1 : (10 + Math.max(0, socTemp - 20) * 0.2);
+    for (let x = 0; x < ow; x += 4) {
+      const y = oh/2 + Math.sin(x * 0.08 + oscPhase) * amp;
+      x === 0 ? oscCtx.moveTo(x, y) : oscCtx.lineTo(x, y);
+    }
+    oscCtx.strokeStyle = '#4ade80'; oscCtx.lineWidth = 1.6; oscCtx.stroke();
+  }
+
+  /* =========================================================================
+     7. UI CONTROLS, MODALS, POINTER INTERACTION & HELPERS
+     ========================================================================= */
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  function logUart(msg, color = '#94a3b8') {
+    const box = document.getElementById('uartBox');
+    const div = document.createElement('div');
+    div.style.color = color;
+    div.textContent = `[${new Date().toTimeString().slice(0,8)}] ${msg}`;
+    box.appendChild(div);
+    if (box.children.length > 40) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function setTemp(v) { ambientTemp = Math.max(-80, Math.min(150, v)); }
+  function selectTool(id) { activeTool = id; renderTools(); showToast(`🔧 ${id.toUpperCase()}`); }
+  function selectCooling(id) { activeCooling = id; renderCooling(); showToast(`❄️ ${id.toUpperCase()}`); }
+  function setVision(v) {
+    activeVision = v;
+    document.querySelectorAll('.vbtn').forEach(b => b.classList.toggle('btn-active', b.dataset.vision === v));
+  }
+  function setGlass(m) {
+    glassMode = m;
+    document.querySelectorAll('[data-glass]').forEach(b => b.classList.toggle('btn-active', b.dataset.glass === m));
+  }
+  function setOC(f, v) {
+    ocPct = f; vcorePct = v;
+    document.getElementById('ocSlider').value = f;
+    document.getElementById('vcSlider').value = v;
+    document.getElementById('ocVal').textContent = `${f}%`;
+    document.getElementById('vcVal').textContent = `${(v/100).toFixed(2)}V`;
+    bootloop = (f >= 130 && v <= 78);
+    const score = Math.round((model.antutu * (f / 100)) / 10000) / 100;
+    document.getElementById('pcAntutu').textContent = `${score.toFixed(2)}M`;
+  }
+  function toggleDuel() { duelMode = !duelMode; document.getElementById('btnDuel').classList.toggle('btn-active', duelMode); resizeCanvas(); }
+  function toggleSurvival() { survivalMode = !survivalMode; survivalTimer = 0; document.getElementById('btnSurvival').classList.toggle('btn-active', survivalMode); }
+  function toggleCareer() {
+    careerMode = !careerMode;
+    document.getElementById('btnCareer').classList.toggle('btn-active', careerMode);
+    const hud = document.getElementById('careerHud');
+    hud.classList.toggle('hidden', !careerMode);
+    if (careerMode) {
+      careerTarget = 'Unscrew all 6 screws & cool to <25°C';
+      hud.textContent = `🛠️ ${careerTarget}`;
+    }
+  }
+  function toggleZeroG() {
+    zeroG = !zeroG;
+    document.getElementById('btnZeroG').classList.toggle('btn-active', zeroG);
+    showToast(zeroG ? '🛸 Zero-G ON' : '🌍 Gravity Restored');
+  }
+  function toggleSound() { soundEnabled = !soundEnabled; document.getElementById('btnSound').classList.toggle('btn-active', soundEnabled); }
+  function toggleVibrator() {
+    vibratorEnabled = !vibratorEnabled;
+    document.getElementById('btnVib').classList.toggle('btn-active', vibratorEnabled);
+    if (vibratorEnabled) triggerHaptic(35, 0.1);
+  }
+
+  function loadModel(m) {
+    model = m; isExploded = false; isReassembling = false; health = 100; bootloop = false;
+    document.getElementById('hdrModelName').textContent = m.name;
+    document.getElementById('modelHud').textContent = `${m.name} • ${m.soc}`;
+    buildPhoneParts(); setOC(100, 100);
+    logUart(`LOADED #${m.id}: ${m.name} (${m.soc}, ${m.bat}mAh)`, '#ff6900');
+  }
+
+  function renderTools() {
+    const html = TOOLS.map(tl =>
+      `<button class="${activeTool===tl.id?'btn-active':''}" onclick="window._selTool('${tl.id}')">${tl.icon} ${lang==='fr'?tl.fr:tl.en}</button>`
+    ).join('');
+    document.getElementById('pcToolsGrid').innerHTML = html;
+    if (activeMobTab === 'tools') renderMobileTab();
+  }
+  function renderCooling() {
+    const html = COOLING.map(c =>
+      `<button class="${activeCooling===c.id?'btn-active':''}" onclick="window._selCool('${c.id}')">${c.icon} ${lang==='fr'?c.fr:c.en}</button>`
+    ).join('');
+    document.getElementById('pcCoolingGrid').innerHTML = html;
+    if (activeMobTab === 'oc') renderMobileTab();
+  }
+  function renderScenarios() {
+    document.getElementById('pcScenariosGrid').innerHTML = SCENARIOS.slice(1).map(s =>
+      `<button class="${activeScenario===s.id?'btn-active':''}" onclick="window._selScen('${s.id}')">${s.icon} ${lang==='fr'?s.fr:s.en}</button>`
+    ).join('');
+  }
+  function renderScrewTray() {
+    const removed = screws.filter(s => s.removed).length;
+    document.getElementById('screwCount').textContent = `${removed}/6`;
+    document.getElementById('screwTray').innerHTML = screws.map(s =>
+      `<div class="screw-slot ${s.removed?'filled':''}" onclick="window._toggleScrew(${s.id})">${s.removed?'🔩':'·'}</div>`
+    ).join('');
+  }
+  window._selTool = selectTool;
+  window._selCool = selectCooling;
+  window._selScen = (id) => { activeScenario = activeScenario === id ? 'none' : id; renderScenarios(); };
+  window._toggleScrew = (id) => { screws[id].removed = !screws[id].removed; renderScrewTray(); playTone(680, 0.05); triggerHaptic(15); };
+
+  function renderMobileTab() {
+    const box = document.getElementById('mobTabContent');
+    if (activeMobTab === 'tools') {
+      box.innerHTML = `<div class="btn-grid-2">${TOOLS.map(tl => `<button class="${activeTool===tl.id?'btn-active':''}" onclick="window._selTool('${tl.id}')">${tl.icon} ${lang==='fr'?tl.fr:tl.en}</button>`).join('')}</div>`;
+    } else if (activeMobTab === 'modes') {
+      box.innerHTML = `<div class="btn-grid-2">${SCENARIOS.slice(1).map(s => `<button onclick="window._selScen('${s.id}')">${s.icon} ${lang==='fr'?s.fr:s.en}</button>`).join('')}<button class="btn-cyan" onclick="document.getElementById('btnDuel').click()">⚔️ Duel VS</button><button class="btn-purple" onclick="document.getElementById('btnZeroG').click()">🛸 Zero-G</button></div>`;
+    } else if (activeMobTab === 'oc') {
+      box.innerHTML = `<div class="btn-grid-2">${COOLING.map(c => `<button class="${activeCooling===c.id?'btn-active':''}" onclick="window._selCool('${c.id}')">${c.icon} ${lang==='fr'?c.fr:c.en}</button>`).join('')}<button onclick="window._setGlass('transparent')">🪟 Transp.</button><button onclick="window._setGlass('removed')">🔓 Retirée</button></div>`;
+    } else {
+      box.innerHTML = `<div class="stat-grid"><div class="stat-box"><div class="stat-lbl">MODEL</div><div class="stat-num">${model.name}</div></div><div class="stat-box"><div class="stat-lbl">SoC</div><div class="stat-num">${model.soc}</div></div><div class="stat-box"><div class="stat-lbl">TEMP</div><div class="stat-num mono">${socTemp.toFixed(1)}°C</div></div><div class="stat-box"><div class="stat-lbl">BATTERY</div><div class="stat-num mono">${model.bat}mAh</div></div></div>`;
+    }
+  }
+  window._setGlass = setGlass;
+
+  // Catalog Modal (321 Models)
+  let selCat = 'all';
+  function openCatalog() {
+    const fbar = document.getElementById('catFilters');
+    fbar.innerHTML = `<button class="${selCat==='all'?'btn-active':''}" onclick="window._setCat('all')">${t('all')} (321)</button>` +
+      RAW_CATALOG.map(c => `<button class="${selCat===c.id?'btn-active':''}" onclick="window._setCat('${c.id}')">${c.label} (${c.list.length})</button>`).join('');
+    renderCatalogGrid();
+    document.getElementById('catalogModal').classList.remove('hidden');
+  }
+  window._setCat = (c) => { selCat = c; openCatalog(); };
+  function renderCatalogGrid() {
+    const q = document.getElementById('catSearch').value.trim().toLowerCase();
+    const list = MODELS.filter(m => (selCat === 'all' || m.cat === selCat) && (!q || m.name.toLowerCase().includes(q) || m.soc.toLowerCase().includes(q)));
+    document.getElementById('catGrid').innerHTML = list.map(m =>
+      `<button class="model-item ${m.id===model.id?'selected':''}" onclick="window._pickModel(${m.id})">
+        <strong style="font-size:11px;color:#fff;">#${m.id} ${m.name}</strong>
+        <span style="font-size:9px;color:#94a3b8;">${m.soc} • ${m.bat}mAh</span>
+      </button>`
+    ).join('');
+  }
+  window._pickModel = (id) => { const m = MODELS.find(x => x.id === id); if (m) loadModel(m); document.getElementById('catalogModal').classList.add('hidden'); };
+
+  // 225 Functions Explorer Modal
+  let selFnCat = 'all';
+  function openFnModal() {
+    const fbar = document.getElementById('fnFilters');
+    fbar.innerHTML = `<button class="${selFnCat==='all'?'btn-active':''}" onclick="window._setFnCat('all')">${t('all')} (225)</button>` +
+      `<button class="${selFnCat==='used'?'btn-active':''}" onclick="window._setFnCat('used')">✅ ${t('used')} (${usedFns.size})</button>` +
+      FN_CATS.map(c => `<button class="${selFnCat===c.id?'btn-active':''}" onclick="window._setFnCat(${c.id})">${c.icon} ${lang==='fr'?c.fr:c.en}</button>`).join('');
+    renderFnGrid();
+    document.getElementById('fnModal').classList.remove('hidden');
+  }
+  window._setFnCat = (c) => { selFnCat = c; openFnModal(); };
+  function renderFnGrid() {
+    const q = document.getElementById('fnSearch').value.trim().toLowerCase();
+    const list = FUNCTIONS_225.filter(f => {
+      if (selFnCat === 'used' && !usedFns.has(f.id)) return false;
+      if (typeof selFnCat === 'number' && f.cat !== selFnCat) return false;
+      if (!q) return true;
+      return (`#${String(f.id).padStart(3,'0')} ${f.fr} ${f.en}`).toLowerCase().includes(q);
+    });
+    document.getElementById('fnProgText').textContent = `${usedFns.size}/225`;
+    document.getElementById('hdr225Count').textContent = usedFns.size;
+    document.getElementById('fnProgBar').style.width = `${(usedFns.size / 225) * 100}%`;
+    document.getElementById('fnGrid').innerHTML = list.map(f =>
+      `<div class="fn-item ${usedFns.has(f.id)?'used':''}">
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;">
+          <span class="mono" style="font-size:9px;color:var(--cyan);">#${String(f.id).padStart(3,'0')}</span>
+          <span style="font-size:11px;font-weight:600;"> ${f.icon} ${lang==='fr'?f.fr:f.en}</span>
+        </div>
+        <button class="btn-cyan" style="padding:3px 7px;font-size:10px;" onclick="window._execFn(${f.id})">${t('exec')}</button>
+      </div>`
+    ).join('');
+  }
+  window._execFn = (id) => {
+    const fn = FUNCTIONS_225.find(f => f.id === id);
+    if (!fn) return;
+    usedFns.add(id);
+    localStorage.setItem('xm_inf_225_used', JSON.stringify([...usedFns]));
+    fn.act();
+    renderFnGrid();
+    if (document.getElementById('fnAutoClose').checked) document.getElementById('fnModal').classList.add('hidden');
+  };
+
+  // Language & Layout
+  function applyLanguage() {
+    document.title = t('pageTitle');
+    document.getElementById('btnLang').textContent = t('langBtn');
+    document.getElementById('hdr225Lbl').textContent = t('fn225Lbl');
+    document.getElementById('catSearch').placeholder = t('catSearchPh');
+    document.getElementById('fnSearch').placeholder = t('fnSearchPh');
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+    updateGyroBtn(); renderTools(); renderCooling(); renderScenarios(); renderMobileTab();
+  }
+  function toggleLanguage() { lang = lang === 'fr' ? 'en' : 'fr'; applyLanguage(); }
+  function applyLayout() {
+    const isMob = layoutPref === 'mobile' || (layoutPref === 'auto' && window.innerWidth < 900);
+    document.body.classList.toggle('layout-mobile', isMob);
+    document.body.classList.toggle('layout-pc', !isMob);
+    document.getElementById('btnLayout').textContent = layoutPref === 'auto' ? (isMob ? 'Auto (Mob)' : 'Auto (PC)') : (layoutPref === 'pc' ? '🖥️ PC' : '📱 Mobile');
+    resizeCanvas();
+  }
+  function cycleLayout() {
+    layoutPref = layoutPref === 'auto' ? 'pc' : (layoutPref === 'pc' ? 'mobile' : 'auto');
+    applyLayout();
+  }
+
+  // Pointer Events (Drag Debris / Use Tools / Unscrew)
+  function getCanvasPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const src = e.touches ? e.touches[0] : e;
+    return { x: src.clientX - r.left, y: src.clientY - r.top };
+  }
+  function onPointerDown(e) {
+    initAudio();
+    const pos = getCanvasPos(e);
+    pointer.x = pos.x; pointer.y = pos.y; pointer.down = true;
+    if (isExploded) {
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        if (!p.removed && Math.hypot(pos.x - p.x, pos.y - p.y) < Math.max(p.w, p.h) * scale * 0.45) {
+          pointer.dragged = p; triggerHaptic(12); return;
+        }
+      }
+      return;
+    }
+    if (activeTool === 'screw') {
+      for (const s of screws) {
+        if (!s.removed && Math.hypot(pos.x - (cx + s.ox*scale), pos.y - (cy + s.oy*scale)) < 18*scale) {
+          s.removed = true; renderScrewTray(); playTone(740, 0.06); triggerHaptic(18); return;
+        }
+      }
+    } else if (activeTool === 'blade') {
+      triggerExplosion('Battery Punctured by Blade');
+    } else if (activeTool === 'water') {
+      spawnSparks(pos.x, pos.y, 18); health = Math.max(0, health - 25); triggerHaptic(40, 0.1);
+    } else if (activeTool === 'ipa') {
+      burnMarks = []; showToast('🧴 IPA 99% Cleaned');
+    }
+  }
+  function onPointerMove(e) {
+    const pos = getCanvasPos(e);
+    pointer.x = pos.x; pointer.y = pos.y;
+  }
+  function onPointerUp() { pointer.down = false; pointer.dragged = null; }
+
+  // Init Listeners
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('btnOpenCatalog').onclick = openCatalog;
+    document.getElementById('btnCloseCatalog').onclick = () => document.getElementById('catalogModal').classList.add('hidden');
+    document.getElementById('catSearch').oninput = renderCatalogGrid;
+    document.getElementById('btnOpen225').onclick = openFnModal;
+    document.getElementById('btnCloseFn').onclick = () => document.getElementById('fnModal').classList.add('hidden');
+    document.getElementById('fnSearch').oninput = renderFnGrid;
+    document.getElementById('btnRandomModel').onclick = () => loadModel(MODELS[Math.floor(Math.random()*MODELS.length)]);
+    document.getElementById('btnGyro').onclick = toggleGyroSensors;
+    document.getElementById('btnShake').onclick = shakeDebris;
+    document.getElementById('btnVib').onclick = toggleVibrator;
+    document.getElementById('btnSound').onclick = toggleSound;
+    document.getElementById('btnLayout').onclick = cycleLayout;
+    document.getElementById('btnLang').onclick = toggleLanguage;
+    document.getElementById('btnKaboom').onclick = () => triggerExplosion('Manual Detonation');
+    document.getElementById('btnRepair').onclick = repairPhone;
+    document.getElementById('btnResetTemp').onclick = () => { activeScenario = 'none'; setTemp(22); };
+    document.getElementById('btnDuel').onclick = toggleDuel;
+    document.getElementById('btnSurvival').onclick = toggleSurvival;
+    document.getElementById('btnCareer').onclick = toggleCareer;
+    document.getElementById('btnZeroG').onclick = toggleZeroG;
+    document.getElementById('btnClearUart').onclick = () => { document.getElementById('uartBox').innerHTML = ''; };
+    document.getElementById('tempSlider').oninput = (e) => { activeScenario = 'none'; setTemp(parseFloat(e.target.value)); };
+    document.getElementById('ocSlider').oninput = (e) => setOC(parseInt(e.target.value,10), vcorePct);
+    document.getElementById('vcSlider').oninput = (e) => setOC(ocPct, parseInt(e.target.value,10));
+    document.querySelectorAll('.vbtn').forEach(b => b.onclick = () => setVision(b.dataset.vision));
+    document.querySelectorAll('[data-glass]').forEach(b => b.onclick = () => setGlass(b.dataset.glass));
+    document.querySelectorAll('.mob-tab').forEach(b => b.onclick = () => {
+      activeMobTab = b.dataset.mtab;
+      document.querySelectorAll('.mob-tab').forEach(x => x.classList.toggle('active', x === b));
+      renderMobileTab();
+    });
+
+    canvas.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); onPointerDown(e); }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); onPointerMove(e); }, { passive: false });
+    window.addEventListener('touchend', onPointerUp);
+
+    // PC Keyboard: Arrow keys tilt gravity, Space shakes debris
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); shakeDebris(); }
+      if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) return;
+      gyroEnabled = true; zeroG = false; updateGyroBtn();
+      if (e.key === 'ArrowLeft')  { gx = -0.7; gy = 0.05; }
+      if (e.key === 'ArrowRight') { gx = 0.7;  gy = 0.05; }
+      if (e.key === 'ArrowUp')    { gx = 0;    gy = -0.7; }
+      if (e.key === 'ArrowDown')  { gx = 0;    gy = 0.7; }
+    });
+
+    if (window.ResizeObserver) new ResizeObserver(() => resizeCanvas()).observe(document.getElementById('canvasHolder'));
+    window.addEventListener('resize', applyLayout);
+
+    document.getElementById('hdr225Count').textContent = usedFns.size;
+    setGlass('transparent');
+    applyLanguage();
+    applyLayout();
+    loadModel(model);
+    logUart('Xiaomi Thermal Lab INFINITY — 225 Functions & 321 Models READY.', '#4ade80');
+    animate();
+  });
+})();
+</script>
+</body>
+</html>
